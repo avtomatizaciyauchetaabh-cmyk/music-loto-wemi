@@ -1,0 +1,103 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#171126;color:white;font:20px sans-serif;padding:20px}h1{color:#ffd66b}button,select,input{font:inherit;padding:12px;margin:5px;border-radius:8px;border:0}button{background:#ffd66b}button:focus,select:focus,input:focus{outline:5px solid cyan}#answer{font-size:40px;padding:25px;text-align:center;background:#33294c}.green{background:#176b49!important;color:white}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.cell{padding:10px;background:#41365d;font-size:16px}video{max-width:100%;max-height:65vh}section{padding:12px}</style><h1>♫ Музыкальное лото 80–90-х</h1><div id="count"></div><div id="answer">Начинаем игру!</div><button onclick="next()">Следующая песня</button><button onclick="reveal()">Угадали ✓</button><button onclick="online(false)">Оригинал онлайн</button><button onclick="karaoke()">Караоке 🎤</button><button onclick="clip()">Фрагмент 20 сек.</button><section><video id="player" controls playsinline></video><p id="status"></p><label>Файлы с флешки (01.mp3 … 100.mp3, караоке 01-k.mp4 … 100-k.mp4) <input id="files" type="file" multiple></label></section><section><select id="card" onchange="render()"></select><div class="grid" id="grid"></div><p id="win"></p></section><button onclick="if(confirm('Новая игра?')){played=[];drawn=[];current=null;player.pause();render()}">Новая игра</button><button onclick="document.getElementById('list').hidden=!document.getElementById('list').hidden">Номера файлов</button><div id="list" hidden></div><h2>История</h2><div id="history"></div><script>
+const songs=`Survivor|Eye of the Tiger
+Erasure|Love to Hate You
+Владимир Пресняков|Стюардесса по имени Жанна
+Cher|Believe
+Алёна Апина|Ксюша
+Bad Boys Blue|You're a Woman
+Леонид Агутин|Босоногий мальчик
+Виктор Салтыков|Кони в яблоках
+Мираж|Наступает ночь
+Ласковый май|Белые розы
+Иванушки International|Тополиный пух
+Aqua|Barbie Girl
+C.C. Catch|Cause You Are Young
+Cyndi Lauper|Girls Just Want to Have Fun
+Culture Beat|Mr. Vain
+Ice MC|Think About the Way
+Ласковый май|Седая ночь
+Captain Hollywood Project|More and More
+Queen|I Want to Break Free
+Игорь Николаев|Выпьем за любовь
+Юрий Антонов|Мечта сбывается
+Валерий Сюткин|7000 над землёй
+Real McCoy|Another Night
+Madonna|La Isla Bonita
+Чайф|Оранжевое настроение
+Michael Jackson|Billie Jean
+La Bouche|Be My Lover
+Rick Astley|Never Gonna Give You Up
+Натали|Ветер с моря дул
+Любэ|Атас
+Кино|Звезда по имени Солнце
+Кино|Группа крови
+Алла Пугачёва|Айсберг
+Технология|Нажми на кнопку
+Backstreet Boys|Everybody (Backstreet's Back)
+Вирус!|Ты меня не ищи
+София Ротару|Хуторянка
+Вячеслав Добрынин|Синий туман
+Браво|Стильный оранжевый галстук
+Bon Jovi|Livin' on a Prayer
+Владимир Кузьмин|Симона
+Демо|Солнышко
+Dr. Alban|It's My Life
+Отпетые мошенники|Люби меня, люби
+Boney M.|Happy Song
+Алла Пугачёва|Миллион алых роз
+Michael Jackson|Beat It
+Spice Girls|Wannabe
+Sandra|Maria Magdalena
+Сектор Газа|Лирика
+Bonnie Tyler|Total Eclipse of the Heart
+The Police|Every Breath You Take
+Madonna|Like a Prayer
+2 Unlimited|No Limit
+Snap!|Rhythm Is a Dancer
+Haddaway|What Is Love
+Филипп Киркоров|Зайка моя
+Vengaboys|Boom, Boom, Boom, Boom!!
+Богдан Титомир|Делай как я
+Depeche Mode|Enjoy the Silence
+Europe|The Final Countdown
+Михаил Боярский|Зеленоглазое такси
+Лика Стар|Одинокая луна
+Ace of Base|All That She Wants
+a-ha|Take On Me
+Электроклуб|Тёмная лошадка
+Кар-Мэн|Лондон, гудбай
+Scorpions|Wind of Change
+Hi-Fi|Не дано
+Roxette|The Look
+Анжелика Варум|Городок
+Земфира|Ариведерчи
+Whitney Houston|I Will Always Love You
+Modern Talking|You're My Heart, You're My Soul
+Wham!|Wake Me Up Before You Go-Go
+Агата Кристи|Как на войне
+Roxette|Listen to Your Heart
+Гости из будущего|Беги от меня
+На-На|Фаина
+Мумий Тролль|Утекай
+Татьяна Буланова|Ясный мой свет
+Eurythmics|Sweet Dreams
+Наташа Королёва|Жёлтые тюльпаны
+Комбинация|Бухгалтер
+Комбинация|American Boy
+Форум|Белая ночь
+Иванушки International|Тучи
+Gala|Freed from Desire
+George Michael|Careless Whisper
+Руки Вверх!|Студент
+Britney Spears|...Baby One More Time
+Queen|Radio Ga Ga
+ABBA|The Winner Takes It All
+Pet Shop Boys|It's a Sin
+Corona|The Rhythm of the Night
+Браво|Вася
+Modern Talking|Cheri Cheri Lady
+Руки Вверх!|Крошка моя
+E-Type|This Is the Way
+Мираж|Музыка нас связала`.split('\n').map(s=>s.replace('|',' — '));
+const cards=[[41,70,59,89,50,13,21,77,26,27,34,38,33,48,82],[25,69,30,8,42,66,14,56,95,4,81,43,87,93,17],[32,6,76,72,39,28,58,99,55,15,84,65,97,67,1],[53,62,88,2,80,36,12,63,52,51,57,9,0,10,71],[92,16,3,22,5,24,35,49,98,85,54,61,78,73,45],[90,79,60,94,47,68,86,46,37,31,18,64,20,23,29],[26,11,40,70,74,50,91,41,7,19,83,44,75,21,96],[82,87,81,93,59,27,33,77,34,48,56,89,13,43,38],[65,4,69,32,17,95,30,42,39,8,14,6,66,72,25],[88,97,99,84,58,76,1,80,67,15,28,0,10,55,63],[62,22,98,78,2,12,53,9,71,49,57,52,45,36,51],[61,68,47,31,35,24,85,92,5,73,54,90,3,16,64],[96,86,20,46,94,18,60,40,75,79,19,37,11,23,29],[7,44,91,41,83,50,70,33,59,77,48,27,26,21,74],[82,87,34,8,89,56,38,25,13,81,43,95,93,66,17],[6,4,14,97,32,72,76,42,69,39,30,99,65,15,55],[28,1,58,67,88,9,63,10,80,84,12,0,52,62,2],[57,61,78,53,24,71,51,49,22,98,73,92,54,45,36],[86,47,23,3,90,5,64,94,68,16,35,31,85,20,79],[11,83,74,96,18,7,40,44,46,37,75,29,60,91,19]];
+const $=id=>document.getElementById(id),player=$('player');let played=[],drawn=[],current=null,media={},timer,url;try{let s=JSON.parse(localStorage.getItem('loto')||'{}');played=s.played||[];drawn=s.drawn||[];current=s.current??null}catch(e){}function load(k){clearTimeout(timer);player.pause();if(url)URL.revokeObjectURL(url);player.removeAttribute('src');player.load();let f=media[current+(k?'k':'')];if(f){url=URL.createObjectURL(f);player.src=url;return true}return false}function next(){let left=songs.map((s,i)=>i).filter(i=>!drawn.includes(i));if(!left.length){$('status').textContent='Все песни прозвучали';return}current=left[Math.floor(Math.random()*left.length)];drawn.push(current);$('status').textContent=load(false)?'Файл готов':'Выберите аудио или оригинал онлайн';render()}function reveal(){if(current!==null&&!played.includes(current))played.push(current);render()}function online(k){if(current===null)return;player.pause();location.href='https://www.youtube.com/results?search_query='+encodeURIComponent(songs[current]+(k?' karaoke':' official audio'))}function karaoke(){if(current===null||!played.includes(current))return;if(load(true))player.play();else online(true)}function clip(){if(current===null)return;if(!load(false)){$('status').textContent='Нет локального аудио';return}player.play().then(()=>{timer=setTimeout(()=>player.pause(),20000)}).catch(()=>{$('status').textContent='Ошибка воспроизведения'})}$('files').onchange=e=>{for(let f of e.target.files){let m=f.name.match(/^(\d{1,3})(-k)?\.(mp3|wav|ogg|m4a|aac|flac|mp4|webm)$/i);if(m&&+m[1]>=1&&+m[1]<=100)media[(+m[1]-1)+(m[2]?'k':'')]=f}$('status').textContent='Загружено файлов: '+Object.keys(media).length};cards.forEach((c,i)=>$('card').add(new Option('Карточка № '+(i+1),i)));$('list').innerText=songs.map((s,i)=>String(i+1).padStart(2,'0')+' — '+s).join('\n');function render(){localStorage.setItem('loto',JSON.stringify({played,drawn,current}));$('count').innerText='Угадано: '+played.length+' / 100';let shown=played.includes(current);$('answer').innerText=current===null?'Начинаем игру!':shown?songs[current]:'Угадайте песню!';$('answer').className=shown?'green':'';let c=cards[+$('card').value||0];$('grid').replaceChildren();c.forEach(i=>{let d=document.createElement('div');d.className='cell'+(played.includes(i)?' green':'');d.innerText=songs[i];$('grid').append(d)});let rows=[0,1,2].filter(r=>c.slice(r*5,r*5+5).every(i=>played.includes(i))).length;$('win').innerText='Совпадений: '+c.filter(i=>played.includes(i)).length+'/15; строк: '+rows+(rows===3?' — ЛОТО!':'');$('history').innerText=played.slice().reverse().map(i=>songs[i]).join('\n')}render();</script></html>
