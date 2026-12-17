@@ -1,0 +1,43 @@
+const fs=require('node:fs'),read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s)
+const site='https://avtomatizaciyauchetaabh-cmyk.github.io/music-loto-wemi/'
+let page=read('www/index.html')
+if(!page.includes('id=capacity')||!page.includes('function seat(')||!page.includes('id=yImport'))throw Error('Wrong web app')
+const blobs=Array.from({length:55},(_,j)=>{let b=fs.readFileSync('www/'+j+'.bin');if(b.length<1000)throw Error('Audio '+j);return b.toString('base64')})
+page=page.replace('location.origin+location.pathname',JSON.stringify(site))
+.replace('<div id=status>',`<div id=unlock><p>Вставьте личную ссылку ведущего или код после #. Музыка уже в приложении.</p><input type=password id=pass style="width:100%" autocomplete=off><button id=unlockBtn>Открыть игру</button></div><div id=status>`)
+.replace("async function boot(){",`const packed=${JSON.stringify(blobs)}
+$('unlockBtn').onclick=()=>boot($('pass').value.trim().split('#').pop())
+async function boot(code){`)
+.replace("raw=location.hash.slice(1)","raw=code||location.hash.slice(1)")
+.replace(/let cache=await caches.open[^\n]+\nlet reg=[^\n]+/,"let cache=null,reg=null,n=0,count=0,saved=0")
+.replace(/let j=n\+\+,url=[\s\S]*?let audio=new Uint8Array/,"let j=n++,url='',b=Uint8Array.from(atob(packed[j]),c=>c.charCodeAt(0))\nlet audio=new Uint8Array")
+.replace("await restore();init();startUI();$('test').disabled=$('reset').disabled=false\nel.textContent", "$('pass').value='';$('unlock').hidden=true;await restore();init();startUI();$('test').disabled=$('reset').disabled=false\nel.textContent")
+.replace('Не удалось загрузить музыку. Откройте полную ссылку с интернетом.','Проверьте личную ссылку или код ведущего.')
+.replace(/<p id=tip>[^<]+/,'<p id=tip>Музыка работает без сети. Для QR-комнаты и Яндекс Музыки нужен интернет.')
+.replace(/<link rel="(?:apple-touch-icon|manifest)"[^>]*>/g,'')
+if(!page.includes("packed[j]")||!page.includes("$('unlock').hidden=true"))throw Error('Packing failed')
+new Function(page.slice(page.indexOf('const names='),page.lastIndexOf('</script>')))
+if(process.platform==='win32'){
+fs.mkdirSync('desktop',{recursive:true});write('desktop/index.html',page)
+write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.1.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Loto55',artifactName:'Loto55.exe',win:{signAndEditExecutable:false}}}))
+write('desktop/main.cjs',`const {app,BrowserWindow,shell}=require('electron')
+let w
+app.whenReady().then(()=>{
+ w=new BrowserWindow({width:960,height:860,autoHideMenuBar:true,webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}})
+ w.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://music.yandex.ru/')||url.startsWith('https://api.music.yandex.ru/'))shell.openExternal(url);return {action:'deny'}})
+ w.webContents.on('will-navigate',e=>e.preventDefault())
+ w.loadFile('index.html')
+})
+app.on('window-all-closed',()=>app.quit())`)
+}else{
+const root='app/src/main/',java=root+'java/com/musicloto/wemi/MainActivity.java'
+write(root+'assets/index.html',page)
+write(root+'AndroidManifest.xml',read(root+'AndroidManifest.xml').replace('android:screenOrientation="landscape"','android:configChanges="orientation|screenSize|keyboardHidden"'))
+write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 21').replace("versionName '1.0'","versionName '2.1'"))
+write(java,read(java).replace('setAllowFileAccess(true)','setAllowFileAccess(false)').replace('new WebViewClient(){',`new WebViewClient(){
+ @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+ if("https://appassets.androidplatform.net/index.html".equals(r.getUrl().toString())){
+ try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){return null;}}
+ return null;}
+ `).replace('if(u.startsWith("https://www.youtube.com/"))','if(!r.isForMainFrame())return false;if(u.startsWith("https://music.yandex.ru/")||u.startsWith("https://api.music.yandex.ru/"))').replace('YouTube','Яндекс Музыки').replace('file:///android_asset/index.html','https://appassets.androidplatform.net/index.html'))
+}
