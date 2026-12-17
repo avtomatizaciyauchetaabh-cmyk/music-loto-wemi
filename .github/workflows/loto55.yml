@@ -1,0 +1,57 @@
+name: Loto 55
+on:
+  push:
+    branches: [main]
+    paths: ['pack/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: www
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pack/build.cjs
+      - if: runner.os == 'Linux'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: runner.os == 'Linux'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - if: runner.os == 'Linux'
+        run: |
+          gradle :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk Loto55.apk
+          unzip -tq Loto55.apk
+      - if: runner.os == 'Windows'
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE) { exit 1 }
+          npx electron-builder --win portable --x64 --publish never
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item dist/Loto55.exe ../Loto55.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Loto55-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            Loto55.apk
+            Loto55.exe
