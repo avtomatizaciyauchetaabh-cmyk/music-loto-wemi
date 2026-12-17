@@ -1,28 +1,125 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Лото 55"><meta name="theme-color" content="#241936"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name=robots content=noindex><meta name=referrer content=no-referrer><title>Музыкальное лото</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#35204e,#100f20 75%);min-height:100vh;color:white;text-align:center;font:16px system-ui}main{margin:auto;width:min(94%,680px);padding:5vh 0}header{color:#faba84;letter-spacing:3px;font-weight:bold;font-size:13px}section{margin:24px 0 14px;background:#211c35;border:1px solid #ffffff20;border-radius:26px;padding:24px 16px}#disc{margin:20px auto;width:140px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffa878 31%,transparent 32%),conic-gradient(transparent,#896bb666,transparent,transparent,#896bb666,transparent),repeating-radial-gradient(#12101f 0 3px,#39304a 4px);font:bold 34px system-ui;color:#23172f;box-shadow:0 8px 30px #0006}h1{font-size:clamp(24px,5vw,38px);margin:12px 0 4px}p,summary,small{color:#cbc4df}p{margin:0 0 20px}progress{width:95%;accent-color:#ffad84;height:8px}button,input{font:bold 16px system-ui;color:white;background:#393151;border:0;border-radius:14px;padding:15px 10px;cursor:pointer}button:disabled{opacity:.4}nav{display:flex;gap:8px;margin:9px 0}nav button{flex:1}#go{background:#ffac81;color:#20142b;width:100%;font-size:20px}details{margin:22px auto;line-height:1.8}summary{cursor:pointer}input{width:85px}#hist{text-align:left}#msg{color:#ffcb92}
-main{padding:22px 0 40px}section{margin-top:15px;padding:16px}#disc{width:min(16vh,140px);margin:12px auto}#status{font-size:13px;color:#a6e4d2;margin:14px auto}#tip{font-size:14px;line-height:1.5}button{touch-action:manipulation}#answer{background:#644891}</style><main><header>♫　 МУЗЫКАЛЬНОЕ ЛОТО · СТАРТ</header>
+main{padding:22px 0 40px}section{margin-top:15px;padding:16px}#disc{width:min(16vh,140px);margin:12px auto}#status{font-size:13px;color:#a6e4d2;margin:14px auto}#tip{font-size:14px;line-height:1.5}button{touch-action:manipulation}#answer{background:#644891}</style><main><header>♫　 МУЗЫКАЛЬНОЕ ЛОТО</header><style>
+[hidden]{display:none!important}#tabs button{font-size:14px;padding:12px 3px}button.active,#apply{background:#ffb384;color:#291b34}select,#query,#preview{width:100%;margin:8px 0;box-sizing:border-box}select{background:#392d52;color:white;border:0;border-radius:12px;font:16px system-ui;padding:13px}#list button{display:block;text-align:left;width:100%;margin:5px 0;font:16px system-ui}#grid{display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}#grid div{background:#392e54;padding:10px 4px;border-radius:10px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}#grid .hit{background:#126754}#sheet{padding:10px}#setup{margin:10px auto}#note{color:#ffcf96}#mode{color:#bceada;font-size:14px;margin-top:14px}
+@media print{main>*:not(#sheet),#sheet nav,#print{display:none!important}#sheet,#grid div,#sheet small{background:white;color:black;border:1px solid #555}main{width:100%;padding:0}}
+</style><div id=mode></div><nav hidden id=tabs><button>Игра</button><button>Плейлист</button><button>Карточки</button></nav>
+<details hidden id=setup><summary>Выбрать музыку и формат карточек</summary>
+<select id=era><option>80–90-е</option><option>Современные</option><option>Вперемешку</option></select>
+<button id=add>＋ Добавить современные песни</button><input hidden type=file multiple accept="audio/*,.mp3,.m4a" id=files>
+<p id=note>Выберите аудиофайлы на устройстве</p>
+<select id=size><option value=15>Классика · 15 песен</option><option value=9>Быстрая игра · 9 песен</option><option value=12>Стандарт · 12 песен</option></select>
+<select id=variant><option>Комплект А</option><option>Комплект Б</option><option>Комплект В</option></select>
+<button id=apply>Применить и начать заново</button></details>
+<section hidden id=library><p>Прослушивание не засчитывается в игре</p><input id=query placeholder="Поиск по названию или исполнителю"><div id=now></div><audio id=preview controls></audio><div id=list></div></section>
+<section hidden id=sheet><nav><button id=prev>←</button><select id=pick></select><button id=next>→</button></nav><p id=caption></p><div id=grid></div><small id=score></small><br><button id=print>Печать карточки</button></section><div id=game>
 <section><small id=count>0 из 55</small><div id=disc>♫</div><h1 id=title>Угадай мелодию</h1><p id=sub>Хиты 80-х и 90-х · 30 секунд</p><progress id=bar max=30 value=0></progress><div id=msg></div></section>
 <button id=go disabled>▶　Начать игру</button><nav><button id=again disabled>↻ Повторить</button><button id=answer disabled>Ответ</button></nav>
 <nav><button id=test disabled>Проверить звук</button><button id=reset disabled>Новая игра</button></nav>
-<div id=status>Загрузка музыки…</div><p id=tip>В Safari нажмите «Поделиться» → «На экран „Домой“». Откройте игру с иконки при включённом интернете.</p><details><summary>Выпавшие песни и проверка карточки</summary><p>Введите номер карточки от 1 до 55</p><input type=number min=1 max=55 id=num> <button id=check>Проверить</button><div id=res></div><div id=hist></div></details>
-<details><summary>Как играть</summary>Раздайте карточки. Включите песню, дайте игрокам время угадать её и нажмите «Ответ». Игроки отмечают номер. Кто первым закроет все 15 клеток, выигрывает. Для проверки введите номер карточки. При перезагрузке игра начнётся заново.</details></main>
+<div id=status>Загрузка музыки…</div><p id=tip>В Safari нажмите «Поделиться» → «На экран „Домой“». Откройте игру с иконки при включённом интернете.</p><details><summary>Выпавшие песни и проверка карточки</summary><p id=range>Введите номер карточки от 1 до 55</p><input type=number min=1 max=55 id=num> <button id=check>Проверить</button><div id=res></div><div id=hist></div></details>
+<details><summary>Как играть</summary>Раздайте карточки. Включите песню, дайте игрокам время угадать её и нажмите «Ответ». Игроки отмечают номер. Кто первым закроет все клетки, выигрывает. Для проверки введите номер карточки. При перезагрузке игра начнётся заново.</details></div></main>
 <script>window.music=[];if(navigator.standalone)document.getElementById("tip").hidden=true</script><script>
 const names=[["Ace of Base", "All That She Wants"], ["Aqua", "Barbie Girl"], ["Backstreet Boys", "Everybody"], ["Bad Boys Blue", "You're A Woman"], ["Bon Jovi", "Livin' On A Prayer"], ["C. C. Catch", "Cause You Are Young"], ["Captain Hollywood Project", "More and More"], ["Cher", "Believe"], ["Culture Beat", "Mr. Vain"], ["Cyndi Lauper", "Girls Just Want to Have Fun"], ["Depeche Mode", "Enjoy the Silence"], ["Erasure", "Love To Hate You"], ["Haddaway", "What Is Love"], ["Ice MC", "Think About The Way"], ["Madonna", "La Isla Bonita"], ["Michael Jackson", "Billie Jean"], ["Modern Talking", "Cheri Cheri Lady"], ["Modern Talking", "You're My Heart, You're My Soul"], ["Queen", "I Want to Break Free"], ["Rick Astley", "Never Gonna Give You Up"], ["Snap!", "Rhythm Is A Dancer"], ["Vengaboys", "Boom boom boom boom"], ["Wham!", "Wake Me Up Before You Go-Go"], ["Whitney Houston", "I Will Always Love You"], ["\u0410\u0433\u0430\u0442\u0430 \u041a\u0440\u0438\u0441\u0442\u0438", "\u041a\u0430\u043a \u041d\u0430 \u0412\u043e\u0439\u043d\u0435"], ["\u0410\u043b\u0451\u043d\u0430 \u0410\u043f\u0438\u043d\u0430", "\u041a\u0441\u044e\u0448\u0430"], ["\u0410\u043b\u043b\u0430 \u041f\u0443\u0433\u0430\u0447\u0451\u0432\u0430", "\u0410\u0439\u0441\u0431\u0435\u0440\u0433"], ["\u0410\u043d\u0436\u0435\u043b\u0438\u043a\u0430 \u0412\u0430\u0440\u0443\u043c", "\u0413\u043e\u0440\u043e\u0434\u043e\u043a"], ["\u0411\u043e\u0433\u0434\u0430\u043d \u0422\u0438\u0442\u043e\u043c\u0438\u0440", "\u0414\u0435\u043b\u0430\u0439 \u043a\u0430\u043a \u044f"], ["\u0411\u0440\u0430\u0432\u043e", "\u0412\u0430\u0441\u044f"], ["\u0411\u0440\u0430\u0432\u043e", "\u0421\u0442\u0438\u043b\u044c\u043d\u044b\u0439 \u041e\u0440\u0430\u043d\u0436\u0435\u0432\u044b\u0439 \u0413\u0430\u043b\u0441\u0442\u0443\u043a"], ["\u0412\u0430\u043b\u0435\u0440\u0438\u0439 \u0421\u044e\u0442\u043a\u0438\u043d", "7000 \u043d\u0430\u0434 \u0437\u0435\u043c\u043b\u0435\u0439"], ["\u0412\u0438\u043a\u0442\u043e\u0440 \u0421\u0430\u043b\u0442\u044b\u043a\u043e\u0432", "\u041a\u043e\u043d\u0438 \u0432 \u044f\u0431\u043b\u043e\u043a\u0430\u0445"], ["\u0412\u0438\u0440\u0443\u0441", "\u0422\u044b \u043c\u0435\u043d\u044f \u043d\u0435 \u0438\u0449\u0438 !"], ["\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440 \u041f\u0440\u0435\u0441\u043d\u044f\u043a\u043e\u0432", "\u0421\u0442\u044e\u0430\u0440\u0434\u0435\u0441\u0441\u0430 \u043f\u043e \u0438\u043c\u0435\u043d\u0438 \u0416\u0430\u043d\u043d\u0430"], ["\u0412\u044f\u0447\u0435\u0441\u043b\u0430\u0432 \u0414\u043e\u0431\u0440\u044b\u043d\u0438\u043d", "\u0421\u0438\u043d\u0438\u0439 \u0442\u0443\u043c\u0430\u043d"], ["\u0414\u0435\u043c\u043e", "\u0421\u043e\u043b\u043d\u044b\u0448\u043a\u043e"], ["\u0417\u0435\u043c\u0444\u0438\u0440\u0430", "\u0430\u0440\u0438\u0432\u0435\u0434\u0435\u0440\u0447\u0438"], ["\u0418\u0432\u0430\u043d\u0443\u0448\u043a\u0438 International", "\u0422\u043e\u043f\u043e\u043b\u0438\u043d\u044b\u0439 \u043f\u0443\u0445"], ["\u0418\u0433\u043e\u0440\u044c \u041d\u0438\u043a\u043e\u043b\u0430\u0435\u0432", "\u0412\u044b\u043f\u044c\u0435\u043c \u0437\u0430 \u043b\u044e\u0431\u043e\u0432\u044c"], ["\u041a\u0438\u043d\u043e", "\u0413\u0440\u0443\u043f\u043f\u0430 \u043a\u0440\u043e\u0432\u0438"], ["\u041a\u0438\u043d\u043e", "\u0417\u0432\u0435\u0437\u0434\u0430 \u043f\u043e \u0438\u043c\u0435\u043d\u0438 \u0421\u043e\u043b\u043d\u0446\u0435"], ["\u041a\u043e\u043c\u0431\u0438\u043d\u0430\u0446\u0438\u044f", "\u0411\u0443\u0445\u0433\u0430\u043b\u0442\u0435\u0440"], ["\u041b\u0430\u0441\u043a\u043e\u0432\u044b\u0439 \u041c\u0430\u0439", "\u0411\u0435\u043b\u044b\u0435 \u0440\u043e\u0437\u044b"], ["\u041b\u0430\u0441\u043a\u043e\u0432\u044b\u0439 \u041c\u0430\u0439", "\u0421\u0435\u0434\u0430\u044f \u043d\u043e\u0447\u044c"], ["\u041b\u0435\u043e\u043d\u0438\u0434 \u0410\u0433\u0443\u0442\u0438\u043d", "\u0411\u043e\u0441\u043e\u043d\u043e\u0433\u0438\u0439 \u043c\u0430\u043b\u044c\u0447\u0438\u043a"], ["\u041b\u0438\u043a\u0430 \u0421\u0442\u0430\u0440", "\u041e\u0434\u0438\u043d\u043e\u043a\u0430\u044f \u043b\u0443\u043d\u0430"], ["\u041b\u044e\u0431\u044d", "\u0410\u0442\u0430\u0441"], ["\u041c\u0438\u0445\u0430\u0438\u043b \u0411\u043e\u044f\u0440\u0441\u043a\u0438\u0439", "\u0417\u0435\u043b\u0435\u043d\u043e\u0433\u043b\u0430\u0437\u043e\u0435 \u0442\u0430\u043a\u0441\u0438"], ["\u041d\u0430\u0442\u0430\u043b\u0438", "\u0412\u0435\u0442\u0435\u0440 \u0441 \u043c\u043e\u0440\u044f \u0434\u0443\u043b"], ["\u041d\u0430\u0442\u0430\u0448\u0430 \u041a\u043e\u0440\u043e\u043b\u0451\u0432\u0430", "\u0416\u0435\u043b\u0442\u044b\u0435 \u0442\u044e\u043b\u044c\u043f\u0430\u043d\u044b"], ["\u0420\u0443\u043a\u0438 \u0412\u0432\u0435\u0440\u0445!", "\u041a\u0440\u043e\u0448\u043a\u0430 \u043c\u043e\u044f"], ["\u0421\u043e\u0444\u0438\u044f \u0420\u043e\u0442\u0430\u0440\u0443", "\u0425\u0443\u0442\u043e\u0440\u044f\u043d\u043a\u0430"], ["\u0424\u0438\u043b\u0438\u043f\u043f \u041a\u0438\u0440\u043a\u043e\u0440\u043e\u0432", "\u0417\u0430\u0439\u043a\u0430 \u043c\u043e\u044f"], ["\u0427\u0430\u0439\u0444", "\u041e\u0440\u0430\u043d\u0436\u0435\u0432\u043e\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435"]],tracks=window.music,cards=[[54, 47, 38, 15, 9, 50, 46, 53, 2, 33, 43, 26, 44, 35, 27], [13, 40, 48, 35, 15, 37, 54, 34, 36, 8, 53, 31, 41, 14, 4], [44, 23, 39, 13, 19, 27, 43, 4, 46, 51, 30, 5, 24, 33, 49], [20, 7, 46, 31, 36, 32, 38, 27, 10, 39, 34, 24, 50, 40, 12], [13, 15, 20, 16, 48, 53, 22, 31, 10, 3, 50, 35, 11, 33, 37], [21, 43, 42, 47, 26, 7, 28, 35, 3, 9, 48, 19, 18, 50, 41], [0, 5, 41, 34, 18, 22, 7, 14, 3, 23, 8, 50, 54, 37, 29], [52, 48, 30, 54, 4, 2, 10, 26, 8, 35, 45, 29, 13, 39, 50], [35, 14, 32, 2, 51, 1, 53, 27, 15, 33, 16, 0, 48, 38, 7], [27, 49, 0, 44, 7, 36, 17, 14, 16, 28, 32, 47, 31, 9, 15], [10, 30, 51, 5, 22, 31, 41, 34, 46, 45, 40, 0, 21, 47, 43], [37, 15, 24, 48, 13, 23, 47, 46, 38, 16, 3, 10, 49, 8, 50], [19, 5, 14, 42, 7, 47, 4, 6, 13, 8, 20, 0, 11, 52, 18], [19, 31, 50, 36, 10, 40, 8, 46, 7, 6, 25, 20, 51, 29, 35], [0, 51, 14, 43, 53, 5, 21, 23, 32, 34, 39, 8, 9, 2, 38], [47, 0, 31, 15, 48, 4, 41, 49, 34, 6, 43, 2, 5, 33, 38], [43, 7, 17, 19, 25, 45, 41, 11, 47, 24, 49, 38, 10, 23, 37], [53, 36, 35, 3, 31, 27, 10, 54, 16, 23, 28, 8, 29, 32, 44], [13, 15, 28, 30, 12, 26, 10, 40, 37, 20, 49, 22, 17, 54, 25], [19, 48, 47, 31, 4, 29, 54, 5, 44, 30, 43, 1, 50, 21, 22], [23, 38, 50, 14, 21, 45, 15, 49, 22, 3, 4, 35, 28, 2, 18], [50, 9, 41, 0, 4, 34, 51, 8, 13, 15, 39, 43, 42, 26, 19], [50, 23, 3, 12, 28, 8, 35, 22, 16, 0, 20, 26, 10, 38, 4], [3, 41, 51, 27, 33, 25, 42, 34, 29, 24, 46, 12, 10, 28, 9], [46, 28, 14, 4, 32, 11, 27, 31, 8, 17, 39, 42, 5, 36, 29], [9, 51, 29, 50, 18, 6, 42, 28, 23, 21, 11, 4, 52, 3, 47], [26, 10, 53, 21, 8, 24, 40, 46, 32, 11, 45, 50, 33, 15, 7], [22, 49, 0, 29, 32, 18, 25, 39, 19, 45, 33, 6, 13, 8, 40], [3, 9, 34, 28, 48, 32, 27, 13, 8, 7, 54, 10, 23, 22, 41], [5, 12, 24, 30, 45, 11, 41, 42, 18, 28, 9, 29, 6, 3, 22], [3, 15, 29, 23, 13, 9, 16, 43, 44, 11, 5, 52, 32, 38, 20], [26, 39, 51, 28, 54, 21, 20, 48, 24, 12, 46, 40, 17, 31, 15], [27, 20, 30, 0, 40, 38, 16, 9, 26, 14, 35, 5, 11, 47, 25], [9, 50, 15, 0, 52, 48, 37, 10, 8, 30, 13, 35, 1, 27, 20], [14, 52, 20, 19, 12, 7, 17, 49, 3, 9, 36, 25, 42, 32, 40], [54, 5, 47, 14, 38, 19, 33, 10, 24, 36, 7, 26, 39, 17, 16], [38, 43, 23, 45, 34, 28, 27, 36, 2, 30, 52, 48, 51, 15, 31], [28, 2, 6, 20, 18, 13, 34, 30, 47, 27, 31, 43, 29, 10, 39], [24, 22, 21, 14, 47, 12, 6, 54, 9, 17, 44, 40, 25, 18, 23], [26, 36, 44, 40, 35, 48, 29, 20, 16, 25, 0, 18, 27, 8, 28], [53, 41, 46, 18, 0, 16, 15, 28, 26, 10, 31, 40, 43, 17, 24], [54, 42, 14, 38, 11, 36, 6, 0, 34, 19, 8, 53, 30, 47, 31], [41, 19, 54, 51, 12, 48, 34, 42, 36, 22, 5, 9, 20, 7, 25], [4, 5, 18, 23, 14, 0, 15, 20, 3, 47, 30, 33, 38, 28, 11], [40, 37, 23, 54, 47, 34, 19, 43, 5, 46, 12, 16, 1, 21, 18], [51, 37, 26, 40, 43, 50, 13, 38, 35, 29, 14, 2, 1, 41, 15], [18, 2, 31, 40, 24, 32, 14, 11, 36, 20, 23, 15, 35, 3, 12], [12, 53, 22, 32, 19, 1, 27, 9, 48, 29, 47, 15, 54, 33, 50], [31, 23, 20, 53, 3, 4, 26, 40, 25, 37, 1, 14, 5, 43, 51], [37, 29, 40, 49, 54, 46, 41, 0, 9, 34, 25, 2, 35, 19, 32], [0, 10, 28, 50, 9, 24, 1, 34, 46, 31, 33, 40, 42, 3, 43], [16, 18, 32, 17, 29, 35, 50, 33, 20, 10, 37, 5, 12, 46, 27], [47, 20, 11, 23, 9, 27, 33, 6, 53, 3, 41, 45, 50, 51, 39], [45, 35, 46, 51, 14, 26, 28, 47, 29, 22, 27, 7, 6, 44, 24], [36, 0, 43, 8, 26, 53, 3, 20, 52, 37, 17, 29, 21, 31, 14]],a=new Audio(),$=id=>document.getElementById(id)
 let hint=true;a.id="player";document.body.appendChild(a);let deck,done,i,shown,testing
-function init(){a.pause();deck=names.map((_,n)=>n);done=[];i=null;shown=testing=false;$('disc').textContent='♫';$('count').textContent='0 из 55';$('title').textContent='Угадай мелодию';$('sub').textContent='55 песен · 5 секунд на первую попытку';$('go').textContent='▶ Начать игру';$('test').hidden=false;$('go').disabled=false;$('again').disabled=$('answer').disabled=true;$('hist').textContent=$('res').textContent=$('msg').textContent='';$('bar').value=0}
-function play(){ $('msg').textContent='';a.play().catch(e=>{if(e.name!='AbortError')$('msg').textContent='Не удалось включить звук. Проверьте громкость и нажмите «Повторить».'})}
-function load(n){hint=true;a.src='data:audio/mpeg;base64,'+tracks[n];play()}
+function init(){a.pause();deck=pool.slice();$('test').textContent='Проверить звук';done=[];i=null;shown=testing=false;$('disc').textContent='♫';$('count').textContent='0 из '+pool.length;$('title').textContent='Угадай мелодию';$('sub').textContent='Первая попытка · 5 секунд';$('go').textContent='▶ Начать игру';$('test').hidden=false;$('go').disabled=false;$('again').disabled=$('answer').disabled=true;$('hist').textContent=$('res').textContent=$('msg').textContent='';$('bar').value=0}
+a.onerror=()=>{$('msg').textContent='Не удалось открыть аудио'};function play(){ $('msg').textContent='';a.play().catch(e=>{if(e.name!='AbortError')$('msg').textContent='Не удалось включить звук. Проверьте громкость и нажмите «Повторить».'})}
+function load(n){hint=true;a.src=src(n);play()}
 function state(){if(testing){$('test').textContent=a.paused?'Проверить звук':'Остановить';return}if(i!==null&&!shown)$('go').textContent=a.paused?(a.ended?'▶ Слушать снова':'▶ Продолжить'):'Ⅱ Пауза'}
 a.onplay=a.onpause=a.onended=state
-a.ontimeupdate=()=>{if(testing&&a.currentTime>=4)a.pause();if(!testing&&!shown&&hint&&a.currentTime>=5){hint=false;a.pause();$('sub').textContent='Угадали? Можно продолжить до 30 секунд'}if(i!==null)$('bar').value=a.currentTime}
-$('test').onclick=()=>{testing=true;if(a.paused)load(1);else a.pause()}
-$('go').onclick=()=>{if(i===null||shown){testing=shown=false;$('test').hidden=true;i=deck.splice(Math.floor(Math.random()*deck.length),1)[0];$('count').textContent=(done.length+1)+' из 55';$('title').textContent='Что за песня?';$('sub').textContent='Сначала 5 секунд · затем «Продолжить»';$('disc').textContent='?';$('again').disabled=$('answer').disabled=false;load(i)}else if(a.paused)play();else a.pause()}
+a.ontimeupdate=()=>{if(!testing&&a.currentTime>=30&&!a.paused){a.pause();a.currentTime=0;return}if(testing&&a.currentTime>=4)a.pause();if(!testing&&!shown&&hint&&a.currentTime>=5){hint=false;a.pause();$('sub').textContent='Угадали? Можно продолжить до 30 секунд'}if(i!==null)$('bar').value=a.currentTime}
+$('test').onclick=()=>{testing=true;if(a.paused)load(pool[1]);else a.pause()}
+$('go').onclick=()=>{if(i===null||shown){testing=shown=false;$('test').hidden=true;i=deck.splice(Math.floor(Math.random()*deck.length),1)[0];$('count').textContent=(done.length+1)+' из '+pool.length;$('title').textContent='Что за песня?';$('sub').textContent='Сначала 5 секунд · затем «Продолжить»';$('disc').textContent='?';$('again').disabled=$('answer').disabled=false;load(i)}else if(a.paused)play();else a.pause()}
 $('again').onclick=()=>{hint=!shown;a.currentTime=0;play()}
 $('answer').onclick=()=>{shown=true;hint=false;if(a.ended)a.currentTime=0;play();done.push(i);$('disc').textContent=i+1;$('title').textContent=names[i][1];$('sub').textContent=names[i][0];$('answer').disabled=true;$('go').textContent=deck.length?'Следующая песня →':'Все песни сыграны';$('go').disabled=!deck.length;$('hist').innerText=done.slice().reverse().map(n=>(n+1)+' · '+names[n].join(' — ')).join('\n');$('res').textContent=''}
-$('check').onclick=()=>{let card=cards[+$('num').value-1],left=card?.filter(n=>!done.includes(n));$('res').textContent=!card?'Введите номер от 1 до 55':left.length?'Остались номера '+left.map(n=>n+1).join(', '):'Победа! Все 15 песен сыграны.'}
+$('check').onclick=()=>{let card=cards[+$('num').value-1],left=card?.filter(n=>!done.includes(n));$('res').textContent=!card?'Введите номер из текущего комплекта':left.length?'Остались номера '+left.map(n=>n+1).join(', '):'Победа! Карточка закрыта.'}
 $('reset').onclick=()=>{if(confirm('Начать заново и очистить результаты?')){init();$('test').textContent='Проверить звук'}}
 
+const original=cards.slice(),urls=[],ids=new Set()
+let pool=Array.from({length:55},(_,j)=>j),ready=false,modern=0,view=0
+function src(n){return n<55?'data:audio/mpeg;base64,'+tracks[n]:urls[n]}
+function layout(pool,k,v){
+let seed=73621+v*971+k*17+pool.length
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+let result=[],seen=new Set()
+for(let j=0;j<55;j++){
+ let copy=pool.slice()
+ for(let t=copy.length-1;t>0;t--){let q=Math.floor(rand()*(t+1));[copy[t],copy[q]]=[copy[q],copy[t]]}
+ let card=copy.slice(0,k),key=card.slice().sort().join()
+ if(!seen.has(key)){result.push(card);seen.add(key)}
+}
+return result}
+function show(t){
+view=t;if(t)a.pause();$('preview').pause()
+;['game','library','sheet'].forEach((id,j)=>{$(id).hidden=t!==j;$('tabs').children[j].classList.toggle('active',j===t)})
+if(t===1)playlist()
+if(t===2)draw()
+}
+function playlist(){
+$('list').textContent=''
+pool.forEach(n=>{
+let label=(n+1)+' · '+names[n].join(' — ')
+if(!label.toLowerCase().includes($('query').value.trim().toLowerCase()))return
+let b=document.createElement('button');b.textContent='▶ '+label
+b.onclick=()=>{$('now').textContent=label;let p=$('preview');p.src=src(n);p.play().catch(()=>{$('now').textContent='Не удалось воспроизвести файл'})}
+$('list').append(b)
+})}
+function draw(){
+let j=$('pick').selectedIndex,c=cards[j];if(!c)return
+$('caption').textContent=$('mode').textContent+' · № '+(j+1)
+$('grid').textContent=''
+for(let n of c){let d=document.createElement('div');d.textContent=(n+1)+'\n'+names[n][1]+'\n'+names[n][0];if(done.includes(n))d.className='hit';$('grid').append(d)}
+$('score').textContent='Отмечено '+c.filter(n=>done.includes(n)).length+' из '+c.length
+}
+function setupCards(){
+$('pick').textContent='';cards.forEach((c,j)=>$('pick').add(new Option('Карточка '+(j+1),j)))
+$('num').max=cards.length;$('num').value='';$('range').textContent='Введите номер от 1 до '+cards.length
+}
+$('apply').onclick=()=>{
+let e=$('era').selectedIndex,v=$('variant').selectedIndex,k=+$('size').value
+if(e&&!modern){$('note').textContent='Сначала добавьте современные песни';return}
+let p=names.map((_,n)=>n).filter(n=>e===2||(e===1?n>=55:n<55))
+if(p.length<k){$('note').textContent='В подборке '+p.length+'. Для этого формата нужно '+k+'.';return}
+if(i!==null&&!confirm('Сбросить текущую игру и сменить карточки?'))return
+pool=p.sort((a,b)=>a<55||b<55?a-b:names[a].join().localeCompare(names[b].join()));cards.splice(0,cards.length,...(!e&&!v&&k===15?original:layout(p,k,v)))
+$('mode').textContent=$('era').options[e].text+' · '+p.length+' треков · '+$('variant').options[v].text
+$('setup').open=false;$('query').value='';$('now').textContent='';$('preview').removeAttribute('src');$('preview').load();setupCards();init();show(view)
+}
+function register(f){
+let id=f.name+'|'+f.size;if(ids.has(id))return
+ids.add(id);urls[names.length]=URL.createObjectURL(f)
+let t=f.name.replace(/\.[^.]+$/,'').split(/\s+[-–—]\s+/)
+names.push(t.length>1?[t.shift(),t.join(' — ')]:['Моя музыка',t[0]]);modern++
+}
+let db
+async function save(f){return new Promise((ok,fail)=>{let tx=db.transaction('songs','readwrite');tx.oncomplete=ok;tx.onabort=fail;tx.objectStore('songs').put({file:f,order:modern},f.name+'|'+f.size)})}
+async function restore(){try{
+db=await new Promise((ok,fail)=>{let r=indexedDB.open('loto-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs');r.onsuccess=()=>ok(r.result);r.onerror=fail})
+let files=await new Promise((ok,fail)=>{let r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>ok(r.result);r.onerror=fail})
+files.sort((a,b)=>(a.order||0)-(b.order||0)).forEach(x=>register(x.file||x))
+}catch{db=null}
+$('note').textContent='Современных песен на устройстве · '+modern
+}
+$('add').onclick=()=>$('files').click()
+$('files').onchange=async()=>{
+let failed=0;$('apply').disabled=$('add').disabled=true
+for(let f of $('files').files){
+let p=new Audio(),url=URL.createObjectURL(f)
+let valid=await new Promise(ok=>{let timer=setTimeout(()=>ok(false),8000);p.onloadedmetadata=()=>{clearTimeout(timer);ok(p.duration>0)};p.onerror=()=>{clearTimeout(timer);ok(false)};p.src=url})
+URL.revokeObjectURL(url);if(!valid){failed++;continue}
+if(ids.has(f.name+'|'+f.size))continue;register(f);try{await save(f)}catch{failed++}
+}
+$('files').value='';$('note').textContent='Современных песен · '+modern+(failed?' · Не прочитано или не сохранено: '+failed:'');$('apply').disabled=$('add').disabled=false
+}
+function startUI(){
+$('mode').textContent='80–90-е · 55 треков · Комплект А'
+Array.from($('tabs').children).forEach((b,j)=>b.onclick=()=>show(j))
+$('query').oninput=playlist;$('pick').onchange=draw
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%cards.length;draw()}
+$('prev').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+cards.length-1)%cards.length;draw()}
+$('print').onclick=()=>window.print()
+setupCards();show(0);$('tabs').hidden=$('setup').hidden=false
+}
 async function boot(){
 let el=$('status'),raw=location.hash.slice(1)
 try{
@@ -47,7 +144,7 @@ el.textContent='Загрузка музыки · '+(++count)+' из 55'
 let results=await Promise.allSettled(Array.from({length:5},worker))
 if(count!==55)throw Error()
 try{localStorage.setItem('key55',raw)}catch{}
-init();$('test').disabled=$('reset').disabled=false
+await restore();init();startUI();$('test').disabled=$('reset').disabled=false
 el.textContent='Все 55 песен загружены'
 if(saved===55&&await reg){await navigator.serviceWorker.ready;el.textContent='✓ Все 55 песен доступны без интернета'}
 }catch{el.textContent='Не удалось загрузить музыку. Откройте полную ссылку с интернетом.'}
