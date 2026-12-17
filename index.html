@@ -45,7 +45,7 @@ main{padding:22px 0 40px}section{margin-top:15px;padding:16px}#disc{width:min(16
 <section><small id=count>0 из 55</small><div id=disc>♫</div><h1 id=title>Угадай мелодию</h1><p id=sub>Хиты 80-х и 90-х · 30 секунд</p><progress id=bar max=30 value=0></progress><div id=msg></div></section>
 <button id=go disabled>▶　Начать игру</button><nav><button id=again disabled>↻ Повторить</button><button id=answer disabled>Ответ</button></nav>
 <nav><button id=test disabled>Проверить звук</button><button id=reset disabled>Новая игра</button></nav><button id=solo hidden>Играть без QR-кода</button>
-<div id=status>Загрузка музыки…</div><p id=tip>В Safari нажмите «Поделиться» → «На экран „Домой“». Откройте игру с иконки при включённом интернете.</p><details><summary>Выпавшие песни и проверка карточки</summary><p id=range>Введите номер карточки от 1 до 20</p><input type=number min=1 max=30 id=num> <button id=check>Проверить</button><div id=res></div><div id=hist></div></details>
+<details hidden id=hostAccess><summary>Код ведущего</summary><p>Отключите показ экрана гостям. Этот код открывает музыку на другом устройстве.</p><button id=displayKey>Показать код ведущего</button><div hidden id=codePanel><input id=secretValue readonly autocomplete=off style="width:100%;text-align:center" aria-label="Личный код ведущего"><nav><button id=copySecret>Скопировать</button><button id=hideKey>Скрыть</button></nav></div></details><div id=status>Загрузка музыки…</div><p id=tip>В Safari нажмите «Поделиться» → «На экран „Домой“». Откройте игру с иконки при включённом интернете.</p><details><summary>Выпавшие песни и проверка карточки</summary><p id=range>Введите номер карточки от 1 до 20</p><input type=number min=1 max=30 id=num> <button id=check>Проверить</button><div id=res></div><div id=hist></div></details>
 <details><summary>Как играть</summary>Раздайте карточки. Включите песню, дайте игрокам время угадать её и нажмите «Ответ». Игроки отмечают номер. Кто первым закроет все клетки, выигрывает. Для проверки введите номер карточки. При перезагрузке игра начнётся заново.</details></div></main><main hidden id=guestPage><header>♫　 Муз Лото</header><section id=welcome><h1>Ваша карточка</h1><p>Введите имя для ведущего. Если берёте две карточки, для победы достаточно закрыть одну.</p><form id=joinForm><input id=nickname required maxlength=24 placeholder="Ваше имя" autocomplete=given-name><label>Сколько карточек хотите?<select id=quantity><option value=1>Одна карточка</option><option value=2>Две карточки</option></select></label><button id=enter>Войти в игру</button></form></section>
 <div id=connection role=status></div><button hidden id=retry>Подключиться снова</button>
 <div hidden id=personal><nav hidden id=guestTabs aria-label="Мои карточки" style="position:sticky;top:0;background:#211c35;padding:5px;border-radius:14px"></nav><h1 id=who></h1><p id=lastSong></p><progress id=meter></progress><div id=resultGuest></div><div id=guestGrid></div><small>Песни отмечаются автоматически, когда ведущий открывает ответ. Для победы достаточно закрыть одну карточку.</small></div></main>
@@ -313,6 +313,17 @@ el.textContent='Загрузка музыки · '+(++count)+' из 55'
 let results=await Promise.allSettled(Array.from({length:5},worker))
 if(count!==55)throw Error()
 try{localStorage.setItem('key55',raw)}catch{}
+if(!joining){
+const panel=$('hostAccess')
+panel.hidden=false
+let expiry
+function conceal(){clearTimeout(expiry);$('secretValue').value='';$('codePanel').hidden=true;$('displayKey').hidden=false;$('copySecret').textContent='Скопировать'}
+$('displayKey').onclick=()=>{if(room||!confirm('Код будет виден на экране 30 секунд. Показать?')){if(room)alert('Показ кода доступен до создания комнаты.');return}
+$('secretValue').value=raw;$('codePanel').hidden=false;$('displayKey').hidden=true;expiry=setTimeout(conceal,30000)}
+$('copySecret').onclick=async()=>{try{await navigator.clipboard.writeText(raw);conceal()}catch{$('secretValue').select()}}
+$('hideKey').onclick=conceal;panel.ontoggle=()=>{if(!panel.open)conceal()}
+document.addEventListener('visibilitychange',conceal);window.addEventListener('pagehide',conceal)
+}
 await restore();init();startUI();$('test').disabled=$('reset').disabled=false
 el.textContent='Все 55 песен загружены'
 if(saved===55&&await reg){await navigator.serviceWorker.ready;el.textContent='✓ Все 55 песен доступны без интернета'}
@@ -420,7 +431,7 @@ document.body.append(frame)
 clearTimeout(timeoutRoom);timeoutRoom=setTimeout(()=>problem('Соединение задерживается. Проверьте интернет и доступ к комнате.'),22000)
 }
 function problem(s){if(joining){$('connection').textContent=s;$('retry').hidden=false}else $('roomState').textContent=s}
-function startRoom(){if(room)return;if($('yImport').disabled){alert('Дождитесь окончания импорта.');return}$('copyInvite').textContent='Скопировать ссылку';
+function startRoom(){$('hostAccess').open=false;if(room)return;if($('yImport').disabled){alert('Дождитесь окончания импорта.');return}$('copyInvite').textContent='Скопировать ссылку';
 if(i!==null){alert('Создайте комнату до первой песни. Для этого нажмите «Новая игра».');return}
 $('yUse').disabled=$('yLeave').disabled=true;$('capacity').disabled=false;room='loto-'+randomID();$('linkText').value=location.origin+location.pathname+'#join-'+room
 $('solo').hidden=false;$('openRoom').hidden=true;$('closeRoom').hidden=false;$('roomState').textContent='Подключаем ведущего…';$('apply').disabled=true
