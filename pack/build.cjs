@@ -11,7 +11,7 @@ for(let count=20;count<=30;count++)for(const k of [9,12,15])for(const size of [k
 const checkGuests=s=>{
 let js=s.slice(s.indexOf('const names='),s.lastIndexOf('if(joining)guestBoot()'))
 let el=()=>({value:'',children:[],pause(){},append(...items){this.children.push(...items)},setAttribute(){},add(){this.selectedIndex=0},classList:{toggle(){}},removeAttribute(){},options:[{}],selectedIndex:0}),els={},doc={body:{appendChild(){}},createElement:el,getElementById:k=>els[k]??=el()};doc.getElementById("tabs").children=[el(),el(),el()]
-return new Function('window','document','location','Audio','Option','setInterval',js+`
+return new Function('window','document','location','Audio','Option','setInterval','const clearTimeout=()=>{},setTimeout=()=>{},confirm=()=>true;'+js+`
 init();startUI();let out=[]
 const token=k=>String(k).padStart(32,'0')
 for(let n=20;n<=30;n++){
@@ -28,6 +28,21 @@ done=cards[1].slice();syncRoom();receiveCard(mail.again)
 if(!mail.again.hand[1].won||!$('victory').textContent.includes('Вера · № 2')||!$('resultGuest').textContent.includes('№ 2'))throw Error('wins')
 $('guestTabs').children[1].onclick();if(!$('who').textContent.includes('№ 2'))throw Error('tabs')
 out.push(n)}
+let sequence=0
+randomID=()=>String(++sequence).padStart(32,'0')
+launch=()=>{}
+wifi=async()=>({})
+$('roomBox').scrollIntoView=()=>{}
+$('invite').removeAttribute=()=>{}
+finishGame()
+for(let j=0;j<3;j++){
+let previous=room
+$('reset').onclick()
+if(previous===room||players.size||bindings.size||done.length||firstWinners.length||!$('linkText').value.endsWith(room))throw Error('reset')
+seat('p','Гость',token(4),2)
+done=cards[0].slice(0,-1);i=cards[0].at(-1);a.play=()=>Promise.resolve();$('answer').onclick()
+if(!finished||$('linkText').value||!$('victory').textContent.includes('Гость'))throw Error('end')
+}
 return out`)({music:[],LOTO_WIFI:true,addEventListener(){},scrollTo(){}},doc,{hash:''},function(){return el()},function(){},()=>{})}
 checkGuests(page)
 const blobs=Array.from({length:55},(_,j)=>{let b=fs.readFileSync('www/'+j+'.bin');if(b.length<1000)throw Error('Audio '+j);return b.toString('base64')})
