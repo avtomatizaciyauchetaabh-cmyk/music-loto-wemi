@@ -43,9 +43,9 @@ import io
 
 root = Path(__file__).resolve().parent / "Loto-local-v1"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/ac4e4244d3128bac12f67124ab2fd675386950da/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/b8379365f579b26c556138d2c225ac84c0341d7e/"
 def get(name):
-    p=root/name
+    p=root/('index-ya1.html' if name=='index.html' else name)
     if not p.exists():
         for attempt in range(3):
             try:
