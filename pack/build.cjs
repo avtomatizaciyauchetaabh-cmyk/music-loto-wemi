@@ -2,6 +2,11 @@ const fs=require('node:fs'),read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.wr
 const site='https://avtomatizaciyauchetaabh-cmyk.github.io/music-loto-wemi/'
 let page=read('www/index.html')
 if(!page.includes('id=capacity')||!page.includes('function seat(')||!page.includes('id=yImport'))throw Error('Wrong web app')
+const layout=new Function(page.slice(page.indexOf('function layout('),page.indexOf('function show('))+';return layout')()
+for(let count=20;count<=30;count++)for(const k of [9,12,15])for(const size of [k+2,55,500])for(const v of [0,1,2]){
+ const cards=layout(Array.from({length:size},(_,i)=>i),k,v,count)
+ if(cards.length!==count||cards.some(card=>new Set(card).size!==k)||new Set(cards.map(card=>card.slice().sort().join())).size!==count)throw Error('Card limit test failed')
+}
 const blobs=Array.from({length:55},(_,j)=>{let b=fs.readFileSync('www/'+j+'.bin');if(b.length<1000)throw Error('Audio '+j);return b.toString('base64')})
 page=page.replace('location.origin+location.pathname',JSON.stringify(site))
 .replace('<div id=status>',`<div id=unlock><p>Вставьте личную ссылку ведущего или код после #. Музыка уже в приложении.</p><input type=password id=pass style="width:100%" autocomplete=off><button id=unlockBtn>Открыть игру</button></div><div id=status>`)
