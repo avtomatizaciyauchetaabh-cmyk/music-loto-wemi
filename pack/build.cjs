@@ -1,6 +1,6 @@
 const fs=require('node:fs'),read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s)
 const site='https://avtomatizaciyauchetaabh-cmyk.github.io/music-loto-wemi/'
-let page=read('www/index.html')
+let page=read('www/index.html').replace(/\r\n?/g,'\n')
 if(!page.includes('id=capacity')||!page.includes('function seat(')||!page.includes('id=yImport'))throw Error('Wrong web app')
 const layout=new Function(page.slice(page.indexOf('function layout('),page.indexOf('function show('))+';return layout')()
 for(let count=20;count<=30;count++)for(const k of [9,12,15])for(const size of [k+2,55,500])for(const v of [0,1,2]){
