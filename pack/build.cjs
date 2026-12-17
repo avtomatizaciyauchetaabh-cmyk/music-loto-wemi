@@ -1,7 +1,7 @@
 const fs=require('node:fs'),read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s)
 const site='https://avtomatizaciyauchetaabh-cmyk.github.io/music-loto-wemi/'
 let page=read('www/index.html').replace(/\r\n?/g,'\n')
-if(!page.includes('id=capacity')||!page.includes('function seat(')||!page.includes('id=yImport'))throw Error('Wrong web app')
+if(!page.includes('key55v3')||!page.includes('id=capacity')||!page.includes('function seat(')||!page.includes('id=yImport'))throw Error('Wrong web app')
 const layout=new Function(page.slice(page.indexOf('function layout('),page.indexOf('function show('))+';return layout')()
 for(let count=20;count<=30;count++)for(const k of [9,12,15])for(const size of [k+2,55,500])for(const v of [0,1,2]){
  const cards=layout(Array.from({length:size},(_,i)=>i),k,v,count)
@@ -63,7 +63,7 @@ new Function(page.slice(page.indexOf('const names='),page.lastIndexOf('</script>
 if(process.platform==='win32'){
 fs.mkdirSync('desktop',{recursive:true});write('desktop/index.html',page)
 fs.copyFileSync('www/icon.png','desktop/icon.png')
-write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.2.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{icon:'icon.png',signAndEditExecutable:true}}}))
+write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.3.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{icon:'icon.png',signAndEditExecutable:true}}}))
 write('desktop/main.cjs',`const {app,BrowserWindow,shell}=require('electron')
 const profile=require('node:path').join(app.getPath('appData'),'Loto55')
 require('node:fs').mkdirSync(profile,{recursive:true})
@@ -83,7 +83,7 @@ write(root+'assets/index.html',page)
 fs.mkdirSync(root+'res/mipmap-xxxhdpi',{recursive:true})
 fs.copyFileSync('www/icon.png',root+'res/mipmap-xxxhdpi/muz_loto.png')
 write(root+'AndroidManifest.xml',read(root+'AndroidManifest.xml').replace('<application ', '<application android:icon="@mipmap/muz_loto" android:roundIcon="@mipmap/muz_loto" ').replace('android:screenOrientation="landscape"','android:configChanges="orientation|screenSize|keyboardHidden"'))
-write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 22').replace("versionName '1.0'","versionName '2.2'"))
+write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 23').replace("versionName '1.0'","versionName '2.3'"))
 write(java,read(java).replace('setAllowFileAccess(true)','setAllowFileAccess(false)').replace('new WebViewClient(){',`new WebViewClient(){
  @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
  if("https://appassets.androidplatform.net/index.html".equals(r.getUrl().toString())){
