@@ -20,7 +20,7 @@ main{padding:22px 0 40px}section{margin-top:15px;padding:16px}#disc{width:min(16
 <select id=yChoose aria-label="Сохранённые плейлисты"></select>
 <div id=yEdit><input id=yName placeholder="Название, например «Современные»" maxlength=65>
 <textarea id=yURL rows=2 placeholder="Ссылка на плейлист или HTML-код виджета"></textarea>
-<p>В Яндекс Музыке откройте общий плейлист и выберите «Поделиться». Для встроенного плеера используйте HTML-код, если он доступен.</p>
+<button id=yImport>Загрузить список песен</button><div hidden id=yFallback><p><a id=yJSON style="color:#ffce86" target=_blank rel="noreferrer noopener">Открыть данные плейлиста</a></p><p>Если открылся список JSON, сохраните его и выберите здесь. Можно также вставить названия вручную.</p><input id=yFile type=file accept=".json,.txt,application/json"></div><p>В Яндекс Музыке откройте общий плейлист и выберите «Поделиться». Для встроенного плеера используйте HTML-код, если он доступен.</p>
 <details><summary>Список для карточек</summary><p>Вставьте песни в порядке плейлиста, по одной в строке. Лото использует этот список для раздачи карточек. После изменения плейлиста обновите строки.</p><textarea id=yText rows=6 placeholder="Исполнитель — Название песни&#10;Исполнитель — Название песни"></textarea></details>
 <nav><button id=ySave>Сохранить</button><button id=yUse>Играть по списку</button></nav></div>
 <p id=yMsg role=status></p><p id=yActive></p><a id=yLink hidden target=_blank rel="noopener noreferrer">Открыть в Яндекс Музыке ↗</a>
@@ -148,10 +148,57 @@ if(/^\/playlists\/[\w.-]+$/.test(path))return {link:base+path,frame:''}
 if(/^\/iframe\/playlist\/[\w.-]+$/.test(path))return {link:base+path.replace('/iframe',''),frame:base+path}
 return null
 }
+function playlistId(raw){
+let u=parseY(raw)
+return u?.link.match(/\/playlists\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i)?.[1]||''
+}
+function readMusic(data){
+let p=data?.result||data
+if(!Array.isArray(p?.tracks)||!p.tracks.length)throw Error('empty')
+if(p.trackCount!=null&&Number(p.trackCount)!==p.tracks.length)throw Error('partial')
+let clean=v=>String(v||'').replace(/\s+/g,' ').trim()
+let rows=p.tracks.map(item=>{
+let t=item?.track||item,title=clean(t?.title),artist=(t?.artists||[]).map(a=>clean(a.name)).filter(Boolean).join(', ')
+if(!title)throw Error('partial')
+return (artist?artist.replace(/\s+[-–—]\s+/g,'-')+' — ':'')+title+(t.version?' ('+clean(t.version)+')':'')
+})
+return {title:clean(p.title),rows}
+}
+async function importMusic(file){
+const id=playlistId($('yURL').value),index=yIndex,previous=$('yText').value
+if(!id){$('yMsg').textContent='Вставьте ссылку вида music.yandex.ru/playlists/…';return}
+if(previous.trim()&&!confirm('Заменить названия в выбранном плейлисте?'))return
+$('yImport').disabled=$('yUse').disabled=$('ySave').disabled=$('yChoose').disabled=true
+$('yFallback').hidden=true;$('yMsg').textContent='Получаем названия песен…'
+let endpoint='https://api.music.yandex.ru/playlist/'+id
+try{
+let data
+if(file){if(file.size>16000000)throw Error('size');data=JSON.parse(await file.text())}
+else if(lan)data=await wifi('playlist',{auth:localAuth,id})
+else{
+let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000)
+try{let res=await fetch(endpoint,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal})
+if(!res.ok)throw Error('access')
+data=await res.json()}finally{clearTimeout(timer)}
+}
+let info=readMusic(data)
+if(index!==yIndex||playlistId($('yURL').value)!==id||$('yText').value!==previous){$('yMsg').textContent='Данные изменились. Повторите импорт.';return}
+$('yName').value=info.title||$('yName').value
+$('yText').value=info.rows.join('\n');writeY()
+$('yText').closest('details').open=true
+$('yMsg').textContent='Загружено песен · '+info.rows.length+'. Сверьте порядок и нажмите «Играть по списку».'+($('yMsg').textContent.includes('сессию')?' Сохранено только до закрытия страницы.':'')
+}catch(e){
+$('yMsg').textContent=e.message==='partial'?'Получен неполный список. Нумерация сохранена без изменений.':'Не удалось получить список. Проверьте доступ к плейлисту или загрузите JSON.'
+$('yJSON').href=endpoint;$('yFallback').hidden=false
+}finally{$('yImport').disabled=$('yUse').disabled=$('ySave').disabled=$('yChoose').disabled=false}
+}
+$('yImport').onclick=()=>importMusic(null)
+$('yFile').onchange=()=>{let f=$('yFile').files[0];if(f)importMusic(f);$('yFile').value=''}
+$('yURL').oninput=()=>{$('yFallback').hidden=true}
 function linesY(text){return text.split(/\r?\n/).map(t=>t.trim()).filter(Boolean).map(t=>{
 let parts=t.split(/\s+[-–—]\s+/);return parts.length===1?['Яндекс Музыка',t]:[parts.shift(),parts.join(' — ')]
 })}
-function selectY(index){
+function selectY(index){$('yFallback').hidden=true;
 yIndex=index
 let s=$('yChoose');s.textContent='';s.add(new Option('＋ Новый плейлист','-1'))
 savedY.forEach((x,j)=>s.add(new Option(x.title,j)));s.value=String(index)
@@ -346,7 +393,7 @@ document.body.append(frame)
 clearTimeout(timeoutRoom);timeoutRoom=setTimeout(()=>problem('Соединение задерживается. Проверьте интернет и доступ к комнате.'),22000)
 }
 function problem(s){if(joining){$('connection').textContent=s;$('retry').hidden=false}else $('roomState').textContent=s}
-function startRoom(){$('copyInvite').textContent='Скопировать ссылку';
+function startRoom(){if($('yImport').disabled){alert('Дождитесь окончания импорта.');return}$('copyInvite').textContent='Скопировать ссылку';
 if(i!==null){alert('Создайте комнату до первой песни. Для этого нажмите «Новая игра».');return}
 $('yUse').disabled=$('yLeave').disabled=true;room='loto-'+randomID();$('linkText').value=location.origin+location.pathname+'#join-'+room
 $('openRoom').hidden=true;$('closeRoom').hidden=false;$('roomState').textContent='Подключаем ведущего…';$('apply').disabled=true
