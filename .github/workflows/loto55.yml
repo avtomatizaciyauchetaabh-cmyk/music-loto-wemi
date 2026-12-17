@@ -2,7 +2,7 @@ name: Loto 55
 on:
   push:
     branches: [main]
-    paths: ['pack/**']
+    paths: ['pack/**', '.github/workflows/loto55.yml', 'app/src/main/java/**', 'app/build.gradle']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +40,8 @@ jobs:
           gradle :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk Loto55.apk
           unzip -tq Loto55.apk
+          test "$(stat -c%s Loto55.apk)" -gt 10000000
+          sha256sum Loto55.apk
       - if: runner.os == 'Windows'
         working-directory: desktop
         run: |
@@ -47,7 +49,9 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           npx electron-builder --win portable --x64 --publish never
           if ($LASTEXITCODE) { exit 1 }
+          if ((Get-Item dist/Loto55.exe).Length -lt 10000000) { throw 'Incomplete portable build' }
           Copy-Item dist/Loto55.exe ../Loto55.exe
+          Get-FileHash ../Loto55.exe
       - uses: actions/upload-artifact@v4
         with:
           name: Loto55-${{ runner.os }}
