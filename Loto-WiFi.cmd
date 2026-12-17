@@ -43,9 +43,9 @@ import io
 
 root = Path(__file__).resolve().parent / "Loto-local-v1"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/c95fdf5d8e709dacc593dcb70061bc4b3de38398/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/60c1919703d31fe9886e0e978d449367c4795ab9/"
 def get(name):
-    p=root/('index-ya3.html' if name=='index.html' else name)
+    p=root/('index-two.html' if name=='index.html' else name)
     if not p.exists():
         for attempt in range(3):
             try:
@@ -145,7 +145,7 @@ class Server(BaseHTTPRequestHandler):
             if not re.fullmatch('[a-f0-9]{32}',token) or not isinstance(d['name'],str): return
             if token not in state['users'] and len(state['users'])>=100: return {'type':'error','message':'Комната заполнена.'}
             if state['cards'].get(token,{}).get('type')=='error': state['users'].pop(token,None); return state['cards'].pop(token)
-            state['users'][token]=(d['name'][:24],now)
+            state['users'][token]=({'name':d['name'][:24],'qty':2 if d.get('qty')==2 else 1},now)
             if now-state['time']>20: return {'type':'waiting'}
             return state['cards'].get(token,{'type':'waiting'})
         if d.get('auth')!=auth: return
