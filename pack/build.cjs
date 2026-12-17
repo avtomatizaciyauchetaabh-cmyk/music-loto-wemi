@@ -7,6 +7,29 @@ for(let count=20;count<=30;count++)for(const k of [9,12,15])for(const size of [k
  const cards=layout(Array.from({length:size},(_,i)=>i),k,v,count)
  if(cards.length!==count||cards.some(card=>new Set(card).size!==k)||new Set(cards.map(card=>card.slice().sort().join())).size!==count)throw Error('Card limit test failed')
 }
+// Exercise guest allocation and host scoring without a browser.
+const checkGuests=s=>{
+let js=s.slice(s.indexOf('const names='),s.lastIndexOf('if(joining)guestBoot()'))
+let el=()=>({value:'',children:[],pause(){},append(...items){this.children.push(...items)},setAttribute(){},add(){this.selectedIndex=0},classList:{toggle(){}},removeAttribute(){},options:[{}],selectedIndex:0}),els={},doc={body:{appendChild(){}},createElement:el,getElementById:k=>els[k]??=el()};doc.getElementById("tabs").children=[el(),el(),el()]
+return new Function('window','document','location','Audio','Option','setInterval',js+`
+init();startUI();let out=[]
+const token=k=>String(k).padStart(32,'0')
+for(let n=20;n<=30;n++){
+room='';$('capacity').value=n;$('capacity').onchange();room='test';players.clear();bindings.clear();firstWinners=[];done=[]
+seat('blank','  ',token(33),2);if(players.size)throw Error('blank')
+seat('x','Вера',token(0),2);seat('again','Вера',token(0),1)
+if(players.size!==1||issued().length!==2||mail.again.hand[1].number!==2)throw Error('reconnect')
+for(let k=2;k<n-1;k++)seat('k'+k,'Имя'+k,token(k),1)
+seat('last','Анна',token(n),2)
+if(!mail.last.single||issued().length!==n-1)throw Error('last')
+seat('last','Анна',token(n),1);seat('extra','Саша',token(40),2)
+if(issued().length!==n||mail.extra.type!=='error')throw Error('limit')
+done=cards[1].slice();syncRoom();receiveCard(mail.again)
+if(!mail.again.hand[1].won||!$('victory').textContent.includes('Вера · № 2')||!$('resultGuest').textContent.includes('№ 2'))throw Error('wins')
+$('guestTabs').children[1].onclick();if(!$('who').textContent.includes('№ 2'))throw Error('tabs')
+out.push(n)}
+return out`)({music:[],LOTO_WIFI:true,addEventListener(){},scrollTo(){}},doc,{hash:''},function(){return el()},function(){},()=>{})}
+checkGuests(page)
 const blobs=Array.from({length:55},(_,j)=>{let b=fs.readFileSync('www/'+j+'.bin');if(b.length<1000)throw Error('Audio '+j);return b.toString('base64')})
 page=page.replace('location.origin+location.pathname',JSON.stringify(site))
 .replace('<div id=status>',`<div id=unlock><p>Вставьте личную ссылку ведущего или код после #. Музыка уже в приложении.</p><input type=password id=pass style="width:100%" autocomplete=off><button id=unlockBtn>Открыть игру</button></div><div id=status>`)
