@@ -83,7 +83,7 @@ write(root+'assets/index.html',page)
 fs.mkdirSync(root+'res/mipmap-xxxhdpi',{recursive:true})
 fs.copyFileSync('www/icon.png',root+'res/mipmap-xxxhdpi/muz_loto.png')
 write(root+'AndroidManifest.xml',read(root+'AndroidManifest.xml').replace('<application ', '<application android:icon="@mipmap/muz_loto" android:roundIcon="@mipmap/muz_loto" ').replace('android:screenOrientation="landscape"','android:configChanges="orientation|screenSize|keyboardHidden"'))
-write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 23').replace("versionName '1.0'","versionName '2.3'"))
+write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55.v23'").replace('versionCode 1','versionCode 23').replace("versionName '1.0'","versionName '2.3'"))
 write(java,read(java).replace('setAllowFileAccess(true)','setAllowFileAccess(false)').replace('new WebViewClient(){',`new WebViewClient(){
  @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
  if("https://appassets.androidplatform.net/index.html".equals(r.getUrl().toString())){
