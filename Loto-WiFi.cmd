@@ -43,9 +43,9 @@ import io
 
 root = Path(__file__).resolve().parent / "Loto-local-v1"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/60c1919703d31fe9886e0e978d449367c4795ab9/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/f1f104a25a89a9112ad4495d1b950825bf5c6024/"
 def get(name):
-    p=root/('index-two.html' if name=='index.html' else name)
+    p=root/('index-rotate.html' if name=='index.html' else name)
     if not p.exists():
         for attempt in range(3):
             try:
@@ -93,6 +93,7 @@ panel=('<meta charset=utf-8><body style="text-align:center;font:20px system-ui">
        '<img width=350 src="'+qr(hosturl)+'"><p>Оставьте окно программы открытым.</p></body>').encode()
 lock=threading.Lock()
 rooms={}
+closed={}
 class Server(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def reply(self,data,kind='application/json',status=200):
@@ -139,7 +140,10 @@ class Server(BaseHTTPRequestHandler):
     def handle_room(self,r,d):
         now=time.monotonic()
         if self.path=='/player':
-            if r not in rooms: return {'type':'end'}
+            if r not in rooms:
+                saved=closed.get(r)
+                if saved and now-saved[0]<30: return {'type':'end','final':saved[1].pop(d.get('token',''),None)}
+                return {'type':'end'}
             state=rooms[r]
             token=d['token']
             if not re.fullmatch('[a-f0-9]{32}',token) or not isinstance(d['name'],str): return
@@ -150,9 +154,13 @@ class Server(BaseHTTPRequestHandler):
             return state['cards'].get(token,{'type':'waiting'})
         if d.get('auth')!=auth: return
         if self.path=='/stop':
+            closed[r]=(now,d.get('final',{}))
+            for key,(stamp,_) in list(closed.items()):
+                if now-stamp>30: closed[key]=(stamp,{})
             rooms.pop(r,None)
             return {}
         if self.path=='/host':
+            if r in closed: return None
             first=r not in rooms
             if first:
                 rooms.clear()
