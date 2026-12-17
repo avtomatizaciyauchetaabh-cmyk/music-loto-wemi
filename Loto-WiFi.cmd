@@ -67,7 +67,7 @@ def qr(url):
 
 print("Подготовка музыки. Первый запуск требует интернета.")
 page=get('index.html').decode('utf-8')
-page=page.replace('<meta charset=utf-8>','<meta charset=utf-8><script>window.LOTO_WIFI=true</script>',1).encode()
+page=page.replace('#invite{','#invite{background:white;').replace('<meta charset=utf-8>','<meta charset=utf-8><script>window.LOTO_WIFI=true</script>',1).encode()
 with ThreadPoolExecutor(5) as pool:
     files=list(pool.map(lambda n:get(str(n)+'.bin'),range(55)))
 while True:
