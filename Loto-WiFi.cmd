@@ -43,9 +43,9 @@ import io
 
 root = Path(__file__).resolve().parent / "Loto-local-v1"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/b8379365f579b26c556138d2c225ac84c0341d7e/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/a0845ac8102786325b5c1b1478718918b1cd9992/"
 def get(name):
-    p=root/('index-ya1.html' if name=='index.html' else name)
+    p=root/('index-ya2.html' if name=='index.html' else name)
     if not p.exists():
         for attempt in range(3):
             try:
@@ -120,6 +120,16 @@ class Server(BaseHTTPRequestHandler):
             size=int(self.headers['Content-Length'])
             if not 0<size<2000000: return self.reject()
             data=json.loads(self.rfile.read(size))
+            if self.path=='/playlist':
+                if not isinstance(data,dict) or data.get('auth')!=auth: return self.reject()
+                uid=data.get('id','')
+                if not re.fullmatch('[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}',uid): return self.reject()
+                try:
+                    with urlopen('https://api.music.yandex.ru/playlist/'+uid,timeout=7) as response:
+                        payload=json.loads(response.read(16000001))
+                    result=payload['result']
+                    return self.reply({k:result[k] for k in ('title','tracks','trackCount') if k in result})
+                except Exception: return self.reply({},status=502)
             room=data['room']
             if not re.fullmatch('loto-[a-f0-9]{32}',room): return self.reject()
             with lock: result=self.handle_room(room,data)
