@@ -41,9 +41,9 @@ import qrcode
 import qrcode.image.svg
 import io
 
-root = Path(__file__).resolve().parent / "Loto-local-v1"
+root = Path(__file__).resolve().parent / "Loto-local-v3"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/8c386354ed11da7d9dac8d45c2e9be03b7db54a7/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/d15f2999560e3d0b508242ec8c77c21288a5c445/"
 def get(name):
     p=root/('index-muz.html' if name=='index.html' else name)
     if not p.exists():
