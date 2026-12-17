@@ -30,7 +30,7 @@ pause
 exit /b
 #BEGIN_L0T0
 # -*- coding: utf-8 -*-
-"""Музыкальное лото по Wi-Fi. Python 3.9+, pip install cryptography qrcode"""
+"""Муз Лото по Wi-Fi. Python 3.9+, pip install cryptography qrcode"""
 import base64, getpass, html, ipaddress, json, os, re, secrets, socket, threading, time, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,9 +43,9 @@ import io
 
 root = Path(__file__).resolve().parent / "Loto-local-v1"
 root.mkdir(exist_ok=True)
-source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/f1f104a25a89a9112ad4495d1b950825bf5c6024/"
+source = "https://raw.githubusercontent.com/avtomatizaciyauchetaabh-cmyk/music-loto-wemi/8c386354ed11da7d9dac8d45c2e9be03b7db54a7/"
 def get(name):
-    p=root/('index-rotate.html' if name=='index.html' else name)
+    p=root/('index-muz.html' if name=='index.html' else name)
     if not p.exists():
         for attempt in range(3):
             try:
@@ -88,7 +88,7 @@ base='http://'+ip+':'+str(port)
 auth=secrets.token_hex(24)
 secret=secrets.token_hex(16)
 hosturl=base+'/#host-'+auth
-panel=('<meta charset=utf-8><body style="text-align:center;font:20px system-ui"><h2>Только для ведущего</h2>'
+panel=('<meta charset=utf-8><title>Муз Лото</title><body style="text-align:center;font:20px system-ui"><h2>Муз Лото · Только для ведущего</h2>'
        '<p>Отсканируйте код телефоном ведущего. Гостевой код появится на телефоне.</p>'
        '<img width=350 src="'+qr(hosturl)+'"><p>Оставьте окно программы открытым.</p></body>').encode()
 lock=threading.Lock()
