@@ -62,11 +62,13 @@ if(!page.includes("packed[j]")||!page.includes("$('unlock').hidden=true"))throw 
 new Function(page.slice(page.indexOf('const names='),page.lastIndexOf('</script>')))
 if(process.platform==='win32'){
 fs.mkdirSync('desktop',{recursive:true});write('desktop/index.html',page)
-write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.1.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Loto55',artifactName:'Loto55.exe',win:{signAndEditExecutable:false}}}))
+write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.1.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{signAndEditExecutable:false}}}))
 write('desktop/main.cjs',`const {app,BrowserWindow,shell}=require('electron')
+app.setPath('userData',require('node:path').join(app.getPath('appData'),'Loto55'))
+app.setName('Муз Лото')
 let w
 app.whenReady().then(()=>{
- w=new BrowserWindow({width:960,height:860,autoHideMenuBar:true,webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}})
+ w=new BrowserWindow({title:"Муз Лото",width:960,height:860,autoHideMenuBar:true,webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}})
  w.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://music.yandex.ru/')||url.startsWith('https://api.music.yandex.ru/'))shell.openExternal(url);return {action:'deny'}})
  w.webContents.on('will-navigate',e=>e.preventDefault())
  w.loadFile('index.html')
