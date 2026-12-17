@@ -62,7 +62,8 @@ if(!page.includes("packed[j]")||!page.includes("$('unlock').hidden=true"))throw 
 new Function(page.slice(page.indexOf('const names='),page.lastIndexOf('</script>')))
 if(process.platform==='win32'){
 fs.mkdirSync('desktop',{recursive:true});write('desktop/index.html',page)
-write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.1.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{signAndEditExecutable:false}}}))
+fs.copyFileSync('www/icon.png','desktop/icon.png')
+write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.2.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{icon:'icon.png',signAndEditExecutable:true}}}))
 write('desktop/main.cjs',`const {app,BrowserWindow,shell}=require('electron')
 const profile=require('node:path').join(app.getPath('appData'),'Loto55')
 require('node:fs').mkdirSync(profile,{recursive:true})
@@ -70,7 +71,7 @@ app.setPath('userData',profile)
 app.setName('Муз Лото')
 let w
 app.whenReady().then(()=>{
- w=new BrowserWindow({title:"Муз Лото",width:960,height:860,autoHideMenuBar:true,webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}})
+ w=new BrowserWindow({icon:require('node:path').join(__dirname,'icon.png'),title:"Муз Лото",width:960,height:860,autoHideMenuBar:true,webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}})
  w.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://music.yandex.ru/')||url.startsWith('https://api.music.yandex.ru/'))shell.openExternal(url);return {action:'deny'}})
  w.webContents.on('will-navigate',e=>e.preventDefault())
  w.loadFile('index.html')
@@ -79,8 +80,10 @@ app.on('window-all-closed',()=>app.quit())`)
 }else{
 const root='app/src/main/',java=root+'java/com/musicloto/wemi/MainActivity.java'
 write(root+'assets/index.html',page)
-write(root+'AndroidManifest.xml',read(root+'AndroidManifest.xml').replace('android:screenOrientation="landscape"','android:configChanges="orientation|screenSize|keyboardHidden"'))
-write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 21').replace("versionName '1.0'","versionName '2.1'"))
+fs.mkdirSync(root+'res/mipmap-xxxhdpi',{recursive:true})
+fs.copyFileSync('www/icon.png',root+'res/mipmap-xxxhdpi/muz_loto.png')
+write(root+'AndroidManifest.xml',read(root+'AndroidManifest.xml').replace('<application ', '<application android:icon="@mipmap/muz_loto" android:roundIcon="@mipmap/muz_loto" ').replace('android:screenOrientation="landscape"','android:configChanges="orientation|screenSize|keyboardHidden"'))
+write('app/build.gradle',read('app/build.gradle').replace("applicationId 'com.musicloto.wemi'","applicationId 'com.musicloto.host55'").replace('versionCode 1','versionCode 22').replace("versionName '1.0'","versionName '2.2'"))
 write(java,read(java).replace('setAllowFileAccess(true)','setAllowFileAccess(false)').replace('new WebViewClient(){',`new WebViewClient(){
  @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
  if("https://appassets.androidplatform.net/index.html".equals(r.getUrl().toString())){
