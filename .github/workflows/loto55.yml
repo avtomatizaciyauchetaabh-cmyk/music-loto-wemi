@@ -43,7 +43,8 @@ jobs:
           test "$(stat -c%s 'Муз Лото.apk')" -gt 10000000
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
           "$AAPT" dump badging 'Муз Лото.apk' > badging.txt
-          grep -Fx "application-label:'Муз Лото'" badging.txt
+          "$AAPT" dump xmltree 'Муз Лото.apk' AndroidManifest.xml > manifest-tree.txt
+          grep -F 'android:label' manifest-tree.txt | grep -F '"Муз Лото"'
           sha256sum 'Муз Лото.apk'
       - if: runner.os == 'Windows'
         working-directory: desktop
