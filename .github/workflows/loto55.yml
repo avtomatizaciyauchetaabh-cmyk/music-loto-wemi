@@ -54,12 +54,12 @@ jobs:
           npx electron-builder --win portable --x64 --publish never
           if ($LASTEXITCODE) { exit 1 }
           if ((Get-Item dist/Loto55.exe).Length -lt 10000000) { throw 'Incomplete portable build' }
-          Copy-Item dist/Loto55.exe ../Loto55.exe
-          Get-FileHash ../Loto55.exe
+          Copy-Item dist/Loto55.exe '../Муз Лото.exe'
+          Get-FileHash '../Муз Лото.exe'
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ runner.os == 'Linux' && 'Муз Лото' || 'Loto55-Windows' }}
+          name: ${{ runner.os == 'Linux' && 'Муз Лото' || 'Муз Лото Windows' }}
           if-no-files-found: error
           path: |
             Муз Лото.apk
-            Loto55.exe
+            Муз Лото.exe
