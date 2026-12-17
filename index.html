@@ -292,14 +292,14 @@ setupCards();show(0);$('tabs').hidden=$('setup').hidden=false
 async function boot(){
 let el=$('status'),raw=location.hash.slice(1)
 try{
-if(!raw)raw=localStorage.getItem('key55')||''
-if(!/^[A-Za-z0-9_-]{22}$/.test(raw)){if(navigator.standalone)$('iosKey').hidden=false;el.textContent='Откройте полную ссылку ведущего с кодом после #';return}
+if(!raw)raw=localStorage.getItem('key55v3')||''
+if(!/^[A-Za-z0-9_-]{22}$/.test(raw)){if(!$('unlock'))$('iosKey').hidden=false;el.textContent='Откройте полную ссылку ведущего с кодом после #';return}
 let key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
-let cache=await caches.open('music55-v2').catch(()=>null),n=0,count=0,saved=0
+let cache=await caches.open('music55-v3').catch(()=>null),n=0,count=0,saved=0
 let reg=navigator.serviceWorker?.register('./sw.js').catch(()=>null)
 async function worker(){
 while(n<55){
-let j=n++,url='./'+j+'.bin',r=await cache?.match(url)
+let j=n++,url='./'+j+'.bin?ver=3',r=await cache?.match(url)
 if(!r)r=await fetch(url)
 if(!r.ok)throw Error()
 let b=new Uint8Array(await r.arrayBuffer())
@@ -312,7 +312,7 @@ el.textContent='Загрузка музыки · '+(++count)+' из 55'
 }}
 let results=await Promise.allSettled(Array.from({length:5},worker))
 if(count!==55)throw Error()
-try{localStorage.setItem('key55',raw)}catch{}
+try{localStorage.setItem('key55v3',raw)}catch{}
 if(!joining){
 const panel=$('hostAccess')
 panel.hidden=false
@@ -327,7 +327,7 @@ document.addEventListener('visibilitychange',conceal);window.addEventListener('p
 await restore();init();startUI();$('test').disabled=$('reset').disabled=false
 el.textContent='Все 55 песен загружены'
 if(saved===55&&await reg){await navigator.serviceWorker.ready;el.textContent='✓ Все 55 песен доступны без интернета'}
-}catch{if(navigator.standalone)$('iosKey').hidden=false;el.textContent='Не удалось загрузить музыку. Откройте полную ссылку с интернетом.'}
+}catch{if(!$('unlock'))$('iosKey').hidden=false;el.textContent='Не удалось загрузить музыку. Откройте полную ссылку с интернетом.'}
 }
 function relay(){
 const tell=(type,x={})=>parent.postMessage({type,...x},'*')
@@ -571,5 +571,6 @@ $('copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText($('lin
 setInterval(()=>{if(room&&!joining&&!finished)renderHost()},7000)
 window.addEventListener('hashchange',()=>location.reload())
 window.addEventListener('beforeunload',e=>{if(room&&!joining&&!finished){e.preventDefault();e.returnValue=''}})
+$('iosKey').onsubmit=e=>{e.preventDefault();let code=$('iosInput').value.trim().split('#').pop();if(!/^[\w-]{22}$/.test(code)){$('status').textContent='Проверьте код ведущего.';return}history.replaceState(null,'',location.pathname+'#'+code);location.reload()}
 if(joining)guestBoot();else if(lan)wifiBoot();else boot()
 </script></html>
