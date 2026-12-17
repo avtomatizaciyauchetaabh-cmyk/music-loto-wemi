@@ -39,9 +39,9 @@ main{padding:22px 0 40px}section{margin-top:15px;padding:16px}#disc{width:min(16
 <button id=go disabled>▶　Начать игру</button><nav><button id=again disabled>↻ Повторить</button><button id=answer disabled>Ответ</button></nav>
 <nav><button id=test disabled>Проверить звук</button><button id=reset disabled>Новая игра</button></nav>
 <div id=status>Загрузка музыки…</div><p id=tip>В Safari нажмите «Поделиться» → «На экран „Домой“». Откройте игру с иконки при включённом интернете.</p><details><summary>Выпавшие песни и проверка карточки</summary><p id=range>Введите номер карточки от 1 до 20</p><input type=number min=1 max=30 id=num> <button id=check>Проверить</button><div id=res></div><div id=hist></div></details>
-<details><summary>Как играть</summary>Раздайте карточки. Включите песню, дайте игрокам время угадать её и нажмите «Ответ». Игроки отмечают номер. Кто первым закроет все клетки, выигрывает. Для проверки введите номер карточки. При перезагрузке игра начнётся заново.</details></div></main><main hidden id=guestPage><header>♫　 МУЗЫКАЛЬНОЕ ЛОТО</header><section id=welcome><h1>Ваша карточка</h1><p>Введите имя, которое увидит ведущий</p><form id=joinForm><input id=nickname required maxlength=24 placeholder="Ваше имя" autocomplete=given-name><button id=enter>Получить карточку</button></form></section>
+<details><summary>Как играть</summary>Раздайте карточки. Включите песню, дайте игрокам время угадать её и нажмите «Ответ». Игроки отмечают номер. Кто первым закроет все клетки, выигрывает. Для проверки введите номер карточки. При перезагрузке игра начнётся заново.</details></div></main><main hidden id=guestPage><header>♫　 МУЗЫКАЛЬНОЕ ЛОТО</header><section id=welcome><h1>Ваша карточка</h1><p>Введите имя для ведущего. Если берёте две карточки, для победы достаточно закрыть одну.</p><form id=joinForm><input id=nickname required maxlength=24 placeholder="Ваше имя" autocomplete=given-name><label>Сколько карточек хотите?<select id=quantity><option value=1>Одна карточка</option><option value=2>Две карточки</option></select></label><button id=enter>Войти в игру</button></form></section>
 <div id=connection role=status></div><button hidden id=retry>Подключиться снова</button>
-<div hidden id=personal><h1 id=who></h1><p id=lastSong></p><progress id=meter></progress><div id=resultGuest></div><div id=guestGrid></div><small>Песни отмечаются автоматически, когда ведущий открывает ответ. Одна карточка на браузер.</small></div></main>
+<div hidden id=personal><nav hidden id=guestTabs aria-label="Мои карточки" style="position:sticky;top:0;background:#211c35;padding:5px;border-radius:14px"></nav><h1 id=who></h1><p id=lastSong></p><progress id=meter></progress><div id=resultGuest></div><div id=guestGrid></div><small>Песни отмечаются автоматически, когда ведущий открывает ответ. Для победы достаточно закрыть одну карточку.</small></div></main>
 <script>window.music=[];if(navigator.standalone)document.getElementById("tip").hidden=true</script><script>
 const names=[["Ace of Base", "All That She Wants"], ["Aqua", "Barbie Girl"], ["Backstreet Boys", "Everybody"], ["Bad Boys Blue", "You're A Woman"], ["Bon Jovi", "Livin' On A Prayer"], ["C. C. Catch", "Cause You Are Young"], ["Captain Hollywood Project", "More and More"], ["Cher", "Believe"], ["Culture Beat", "Mr. Vain"], ["Cyndi Lauper", "Girls Just Want to Have Fun"], ["Depeche Mode", "Enjoy the Silence"], ["Erasure", "Love To Hate You"], ["Haddaway", "What Is Love"], ["Ice MC", "Think About The Way"], ["Madonna", "La Isla Bonita"], ["Michael Jackson", "Billie Jean"], ["Modern Talking", "Cheri Cheri Lady"], ["Modern Talking", "You're My Heart, You're My Soul"], ["Queen", "I Want to Break Free"], ["Rick Astley", "Never Gonna Give You Up"], ["Snap!", "Rhythm Is A Dancer"], ["Vengaboys", "Boom boom boom boom"], ["Wham!", "Wake Me Up Before You Go-Go"], ["Whitney Houston", "I Will Always Love You"], ["\u0410\u0433\u0430\u0442\u0430 \u041a\u0440\u0438\u0441\u0442\u0438", "\u041a\u0430\u043a \u041d\u0430 \u0412\u043e\u0439\u043d\u0435"], ["\u0410\u043b\u0451\u043d\u0430 \u0410\u043f\u0438\u043d\u0430", "\u041a\u0441\u044e\u0448\u0430"], ["\u0410\u043b\u043b\u0430 \u041f\u0443\u0433\u0430\u0447\u0451\u0432\u0430", "\u0410\u0439\u0441\u0431\u0435\u0440\u0433"], ["\u0410\u043d\u0436\u0435\u043b\u0438\u043a\u0430 \u0412\u0430\u0440\u0443\u043c", "\u0413\u043e\u0440\u043e\u0434\u043e\u043a"], ["\u0411\u043e\u0433\u0434\u0430\u043d \u0422\u0438\u0442\u043e\u043c\u0438\u0440", "\u0414\u0435\u043b\u0430\u0439 \u043a\u0430\u043a \u044f"], ["\u0411\u0440\u0430\u0432\u043e", "\u0412\u0430\u0441\u044f"], ["\u0411\u0440\u0430\u0432\u043e", "\u0421\u0442\u0438\u043b\u044c\u043d\u044b\u0439 \u041e\u0440\u0430\u043d\u0436\u0435\u0432\u044b\u0439 \u0413\u0430\u043b\u0441\u0442\u0443\u043a"], ["\u0412\u0430\u043b\u0435\u0440\u0438\u0439 \u0421\u044e\u0442\u043a\u0438\u043d", "7000 \u043d\u0430\u0434 \u0437\u0435\u043c\u043b\u0435\u0439"], ["\u0412\u0438\u043a\u0442\u043e\u0440 \u0421\u0430\u043b\u0442\u044b\u043a\u043e\u0432", "\u041a\u043e\u043d\u0438 \u0432 \u044f\u0431\u043b\u043e\u043a\u0430\u0445"], ["\u0412\u0438\u0440\u0443\u0441", "\u0422\u044b \u043c\u0435\u043d\u044f \u043d\u0435 \u0438\u0449\u0438 !"], ["\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440 \u041f\u0440\u0435\u0441\u043d\u044f\u043a\u043e\u0432", "\u0421\u0442\u044e\u0430\u0440\u0434\u0435\u0441\u0441\u0430 \u043f\u043e \u0438\u043c\u0435\u043d\u0438 \u0416\u0430\u043d\u043d\u0430"], ["\u0412\u044f\u0447\u0435\u0441\u043b\u0430\u0432 \u0414\u043e\u0431\u0440\u044b\u043d\u0438\u043d", "\u0421\u0438\u043d\u0438\u0439 \u0442\u0443\u043c\u0430\u043d"], ["\u0414\u0435\u043c\u043e", "\u0421\u043e\u043b\u043d\u044b\u0448\u043a\u043e"], ["\u0417\u0435\u043c\u0444\u0438\u0440\u0430", "\u0430\u0440\u0438\u0432\u0435\u0434\u0435\u0440\u0447\u0438"], ["\u0418\u0432\u0430\u043d\u0443\u0448\u043a\u0438 International", "\u0422\u043e\u043f\u043e\u043b\u0438\u043d\u044b\u0439 \u043f\u0443\u0445"], ["\u0418\u0433\u043e\u0440\u044c \u041d\u0438\u043a\u043e\u043b\u0430\u0435\u0432", "\u0412\u044b\u043f\u044c\u0435\u043c \u0437\u0430 \u043b\u044e\u0431\u043e\u0432\u044c"], ["\u041a\u0438\u043d\u043e", "\u0413\u0440\u0443\u043f\u043f\u0430 \u043a\u0440\u043e\u0432\u0438"], ["\u041a\u0438\u043d\u043e", "\u0417\u0432\u0435\u0437\u0434\u0430 \u043f\u043e \u0438\u043c\u0435\u043d\u0438 \u0421\u043e\u043b\u043d\u0446\u0435"], ["\u041a\u043e\u043c\u0431\u0438\u043d\u0430\u0446\u0438\u044f", "\u0411\u0443\u0445\u0433\u0430\u043b\u0442\u0435\u0440"], ["\u041b\u0430\u0441\u043a\u043e\u0432\u044b\u0439 \u041c\u0430\u0439", "\u0411\u0435\u043b\u044b\u0435 \u0440\u043e\u0437\u044b"], ["\u041b\u0430\u0441\u043a\u043e\u0432\u044b\u0439 \u041c\u0430\u0439", "\u0421\u0435\u0434\u0430\u044f \u043d\u043e\u0447\u044c"], ["\u041b\u0435\u043e\u043d\u0438\u0434 \u0410\u0433\u0443\u0442\u0438\u043d", "\u0411\u043e\u0441\u043e\u043d\u043e\u0433\u0438\u0439 \u043c\u0430\u043b\u044c\u0447\u0438\u043a"], ["\u041b\u0438\u043a\u0430 \u0421\u0442\u0430\u0440", "\u041e\u0434\u0438\u043d\u043e\u043a\u0430\u044f \u043b\u0443\u043d\u0430"], ["\u041b\u044e\u0431\u044d", "\u0410\u0442\u0430\u0441"], ["\u041c\u0438\u0445\u0430\u0438\u043b \u0411\u043e\u044f\u0440\u0441\u043a\u0438\u0439", "\u0417\u0435\u043b\u0435\u043d\u043e\u0433\u043b\u0430\u0437\u043e\u0435 \u0442\u0430\u043a\u0441\u0438"], ["\u041d\u0430\u0442\u0430\u043b\u0438", "\u0412\u0435\u0442\u0435\u0440 \u0441 \u043c\u043e\u0440\u044f \u0434\u0443\u043b"], ["\u041d\u0430\u0442\u0430\u0448\u0430 \u041a\u043e\u0440\u043e\u043b\u0451\u0432\u0430", "\u0416\u0435\u043b\u0442\u044b\u0435 \u0442\u044e\u043b\u044c\u043f\u0430\u043d\u044b"], ["\u0420\u0443\u043a\u0438 \u0412\u0432\u0435\u0440\u0445!", "\u041a\u0440\u043e\u0448\u043a\u0430 \u043c\u043e\u044f"], ["\u0421\u043e\u0444\u0438\u044f \u0420\u043e\u0442\u0430\u0440\u0443", "\u0425\u0443\u0442\u043e\u0440\u044f\u043d\u043a\u0430"], ["\u0424\u0438\u043b\u0438\u043f\u043f \u041a\u0438\u0440\u043a\u043e\u0440\u043e\u0432", "\u0417\u0430\u0439\u043a\u0430 \u043c\u043e\u044f"], ["\u0427\u0430\u0439\u0444", "\u041e\u0440\u0430\u043d\u0436\u0435\u0432\u043e\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435"]],tracks=window.music,cards=[[54, 47, 38, 15, 9, 50, 46, 53, 2, 33, 43, 26, 44, 35, 27], [13, 40, 48, 35, 15, 37, 54, 34, 36, 8, 53, 31, 41, 14, 4], [44, 23, 39, 13, 19, 27, 43, 4, 46, 51, 30, 5, 24, 33, 49], [20, 7, 46, 31, 36, 32, 38, 27, 10, 39, 34, 24, 50, 40, 12], [13, 15, 20, 16, 48, 53, 22, 31, 10, 3, 50, 35, 11, 33, 37], [21, 43, 42, 47, 26, 7, 28, 35, 3, 9, 48, 19, 18, 50, 41], [0, 5, 41, 34, 18, 22, 7, 14, 3, 23, 8, 50, 54, 37, 29], [52, 48, 30, 54, 4, 2, 10, 26, 8, 35, 45, 29, 13, 39, 50], [35, 14, 32, 2, 51, 1, 53, 27, 15, 33, 16, 0, 48, 38, 7], [27, 49, 0, 44, 7, 36, 17, 14, 16, 28, 32, 47, 31, 9, 15], [10, 30, 51, 5, 22, 31, 41, 34, 46, 45, 40, 0, 21, 47, 43], [37, 15, 24, 48, 13, 23, 47, 46, 38, 16, 3, 10, 49, 8, 50], [19, 5, 14, 42, 7, 47, 4, 6, 13, 8, 20, 0, 11, 52, 18], [19, 31, 50, 36, 10, 40, 8, 46, 7, 6, 25, 20, 51, 29, 35], [0, 51, 14, 43, 53, 5, 21, 23, 32, 34, 39, 8, 9, 2, 38], [47, 0, 31, 15, 48, 4, 41, 49, 34, 6, 43, 2, 5, 33, 38], [43, 7, 17, 19, 25, 45, 41, 11, 47, 24, 49, 38, 10, 23, 37], [53, 36, 35, 3, 31, 27, 10, 54, 16, 23, 28, 8, 29, 32, 44], [13, 15, 28, 30, 12, 26, 10, 40, 37, 20, 49, 22, 17, 54, 25], [19, 48, 47, 31, 4, 29, 54, 5, 44, 30, 43, 1, 50, 21, 22], [23, 38, 50, 14, 21, 45, 15, 49, 22, 3, 4, 35, 28, 2, 18], [50, 9, 41, 0, 4, 34, 51, 8, 13, 15, 39, 43, 42, 26, 19], [50, 23, 3, 12, 28, 8, 35, 22, 16, 0, 20, 26, 10, 38, 4], [3, 41, 51, 27, 33, 25, 42, 34, 29, 24, 46, 12, 10, 28, 9], [46, 28, 14, 4, 32, 11, 27, 31, 8, 17, 39, 42, 5, 36, 29], [9, 51, 29, 50, 18, 6, 42, 28, 23, 21, 11, 4, 52, 3, 47], [26, 10, 53, 21, 8, 24, 40, 46, 32, 11, 45, 50, 33, 15, 7], [22, 49, 0, 29, 32, 18, 25, 39, 19, 45, 33, 6, 13, 8, 40], [3, 9, 34, 28, 48, 32, 27, 13, 8, 7, 54, 10, 23, 22, 41], [5, 12, 24, 30, 45, 11, 41, 42, 18, 28, 9, 29, 6, 3, 22], [3, 15, 29, 23, 13, 9, 16, 43, 44, 11, 5, 52, 32, 38, 20], [26, 39, 51, 28, 54, 21, 20, 48, 24, 12, 46, 40, 17, 31, 15], [27, 20, 30, 0, 40, 38, 16, 9, 26, 14, 35, 5, 11, 47, 25], [9, 50, 15, 0, 52, 48, 37, 10, 8, 30, 13, 35, 1, 27, 20], [14, 52, 20, 19, 12, 7, 17, 49, 3, 9, 36, 25, 42, 32, 40], [54, 5, 47, 14, 38, 19, 33, 10, 24, 36, 7, 26, 39, 17, 16], [38, 43, 23, 45, 34, 28, 27, 36, 2, 30, 52, 48, 51, 15, 31], [28, 2, 6, 20, 18, 13, 34, 30, 47, 27, 31, 43, 29, 10, 39], [24, 22, 21, 14, 47, 12, 6, 54, 9, 17, 44, 40, 25, 18, 23], [26, 36, 44, 40, 35, 48, 29, 20, 16, 25, 0, 18, 27, 8, 28], [53, 41, 46, 18, 0, 16, 15, 28, 26, 10, 31, 40, 43, 17, 24], [54, 42, 14, 38, 11, 36, 6, 0, 34, 19, 8, 53, 30, 47, 31], [41, 19, 54, 51, 12, 48, 34, 42, 36, 22, 5, 9, 20, 7, 25], [4, 5, 18, 23, 14, 0, 15, 20, 3, 47, 30, 33, 38, 28, 11], [40, 37, 23, 54, 47, 34, 19, 43, 5, 46, 12, 16, 1, 21, 18], [51, 37, 26, 40, 43, 50, 13, 38, 35, 29, 14, 2, 1, 41, 15], [18, 2, 31, 40, 24, 32, 14, 11, 36, 20, 23, 15, 35, 3, 12], [12, 53, 22, 32, 19, 1, 27, 9, 48, 29, 47, 15, 54, 33, 50], [31, 23, 20, 53, 3, 4, 26, 40, 25, 37, 1, 14, 5, 43, 51], [37, 29, 40, 49, 54, 46, 41, 0, 9, 34, 25, 2, 35, 19, 32], [0, 10, 28, 50, 9, 24, 1, 34, 46, 31, 33, 40, 42, 3, 43], [16, 18, 32, 17, 29, 35, 50, 33, 20, 10, 37, 5, 12, 46, 27], [47, 20, 11, 23, 9, 27, 33, 6, 53, 3, 41, 45, 50, 51, 39], [45, 35, 46, 51, 14, 26, 28, 47, 29, 22, 27, 7, 6, 44, 24], [36, 0, 43, 8, 26, 53, 3, 20, 52, 37, 17, 29, 21, 31, 14]],a=new Audio(),$=id=>document.getElementById(id)
 let hint=true;a.id="player";document.body.appendChild(a);let deck,done,i,shown,testing
@@ -316,7 +316,7 @@ c.on('open',()=>{if(!host&&c===link){last=Date.now();tell('connected',{key})}})
 c.on('data',data=>{if(!links.has(key)||!data||typeof data!=='object')return
 if(host){if(data.type==='ping'){try{c.send({type:'pong'})}catch{};tell('pulse',{key});return}
 if(data.type!=='join'||typeof data.name!=='string'||typeof data.token!=='string')return
-tell('request',{key,name:data.name.slice(0,24),token:data.token.slice(0,40)})}
+tell('request',{key,name:data.name.slice(0,24),qty:data.qty===2?2:1,token:data.token.slice(0,40)})}
 else if(c===link){last=Date.now();if(data.type!=='pong')tell('packet',{data})}})
 setTimeout(()=>{if(!c.open){drop();c.close()}},16000)
 }
@@ -355,7 +355,7 @@ async function pollLocal(id){
 if(generation!==id||!room)return
 try{
 if(joining){
-let d=await wifi('player',{room,name:guestName,token:guestToken})
+let d=await wifi('player',{room,name:guestName,qty:guestQty,token:guestToken})
 if(generation!==id)return
 if(d.type==='end'){generation++;receiveCard(d);return}
 if(d.type==='error'){generation++;receiveCard(d);return}
@@ -372,7 +372,7 @@ $('roomTools').hidden=false;$('invite').src=d.qr;$('invite').hidden=false;render
 $('roomState').textContent=i===null?'Комната открыта · Локальный Wi-Fi':'Игра идёт · Локальный Wi-Fi'
 for(let [token,name] of Object.entries(d.users)){
 let p=players.get(token)
-if(!p){if(!batch[token])seat(token,name,token)}else p.seen=Date.now()
+if(!p){if(!batch[token])seat(token,typeof name==='string'?name:name.name,token,name.qty)}else p.seen=Date.now()
 }
 }
 }catch(e){if(generation===id)problem('Нет связи с ноутбуком. Проверьте Wi-Fi. Повторяем…')}
@@ -389,7 +389,7 @@ await restore();init();startUI();$('test').disabled=$('reset').disabled=false;$(
 }catch{$('status').textContent='Отсканируйте код ведущего на ноутбуке ещё раз.'}
 }
 const joining=location.hash.startsWith('#join-'),players=new Map(),bindings=new Map()
-let frame=null,room='',guestToken='',guestName='',connectedKey='',timeoutRoom,firstWinners=[],roundNo=1
+let frame=null,room='',guestToken='',guestName='',guestQty=1,front=0,connectedKey='',timeoutRoom,firstWinners=[],roundNo=1
 function randomID(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}
 function postNet(data){frame?.contentWindow?.postMessage(data,'*')}
 function sendTo(key,data){if(lan)return sendLocal(key,data);postNet({type:'send',key,data})}
@@ -415,7 +415,8 @@ $('roomTools').hidden=$('closeRoom').hidden=$('invite').hidden=true
 $('roomTitle').textContent='▦　Играть по QR-коду'
 $('roomState').textContent=$('victory').textContent='';$('setup').hidden=!!activeY;$('openRoom').hidden=$('apply').disabled=false
 }
-function seat(key,name,token){
+function issued(){return [...players.values()].flatMap(p=>p.numbers.map(index=>({index,name:p.name,key:p.key,seen:p.seen})))}
+function seat(key,name,token,qty){
 if(!/^[0-9a-f]{32}$/.test(token))return
 name=name.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,24)
 if(!name)return sendTo(key,{type:'error',message:'Введите имя.'})
@@ -423,45 +424,64 @@ if(bindings.has(key)&&bindings.get(key)!==token)return
 let p=players.get(token)
 if(!p){
 if(i!==null)return sendTo(key,{type:'error',message:'Игра уже началась. Дождитесь новой партии.'})
-if(players.size>=cards.length)return sendTo(key,{type:'error',message:'Все карточки розданы.'})
-p={name,index:players.size};players.set(token,p)
+let next=issued().length
+if(next>=cards.length)return sendTo(key,{type:'error',message:'Все карточки розданы.'})
+if(qty===2&&cards.length-next===1)return sendTo(key,{type:'error',single:true,message:'Осталась одна карточка. Нажмите «Войти в игру», чтобы взять её.'})
+p={name,numbers:qty===2?[next,next+1]:[next]};players.set(token,p)
 }
 if(p.key&&p.key!==key)bindings.delete(p.key)
 p.key=key;p.seen=Date.now();bindings.set(key,token);syncRoom()
 }
 function hits(p){return cards[p.index].filter(n=>done.includes(n)).length}
 function renderHost(){
-let alive=0;$('roster').textContent=''
-for(let p of [...players.values()].sort((x,y)=>hits(y)-hits(x))){
-let on=p.key&&Date.now()-p.seen<25000;if(on)alive++
+let alive=new Set();$('roster').textContent=''
+for(let p of issued().sort((x,y)=>hits(y)-hits(x))){
+let on=p.key&&Date.now()-p.seen<25000;if(on)alive.add(p.key)
 let line=document.createElement('div'),label=document.createElement('span'),score=document.createElement('b')
 label.textContent=(on?'🟢 ':'⚪ ')+'№ '+(p.index+1)+' · '+p.name
-score.textContent=(firstWinners.includes(p)?'🏆 ':'')+hits(p)+' / '+cards[p.index].length
+score.textContent=(firstWinners.some(w=>w.index===p.index)?'🏆 ':'')+hits(p)+' / '+cards[p.index].length
 line.append(label,score);$('roster').append(line)
 }
-$('live').textContent='На связи '+alive+' из '+players.size+' · '+(i===null?'Свободно карточек '+(cards.length-players.size):'Раздача завершена')
+$('live').textContent='На связи '+alive.size+' из '+players.size+' · Карточек '+issued().length+' из '+cards.length+' · '+(i===null?'Свободно карточек '+(cards.length-issued().length):'Раздача завершена')
 $('roomTitle').textContent='▦　QR и игроки · '+players.size
 $('victory').textContent=firstWinners.length?'🏆 '+(firstWinners.length===1?'Победитель':'Победители')+'\n'+firstWinners.map(p=>p.name+' · № '+(p.index+1)).join('\n'):''
 }
 function syncRoom(){
 if(!room||joining)return
-if(!firstWinners.length)firstWinners=[...players.values()].filter(p=>hits(p)===cards[p.index].length)
+if(!firstWinners.length)firstWinners=issued().filter(p=>hits(p)===cards[p.index].length)
 renderHost()
-for(let p of players.values())if(p.key)sendTo(p.key,{type:'card',name:p.name,number:p.index+1,round:roundNo,won:firstWinners.includes(p),last:done.length?names[done[done.length-1]][1]:'',cells:cards[p.index].map(n=>[n+1,names[n][1],names[n][0],done.includes(n)])})
+for(let p of players.values())if(p.key){
+let hand=p.numbers.map(index=>({number:index+1,won:firstWinners.some(w=>w.index===index),cells:cards[index].map(n=>[n+1,names[n][1],names[n][0],done.includes(n)])}))
+sendTo(p.key,{type:'card',name:p.name,round:roundNo,last:done.length?names[done[done.length-1]][1]:'',...hand[0],hand})
+}
 }
 function receiveCard(d){
 clearTimeout(timeoutRoom);$('retry').hidden=$('welcome').hidden=true
 if(d.type==='end'||d.type==='error'){
 $('connection').textContent=d.message||'Ведущий закрыл комнату.';frame?.remove();frame=null
-if(d.type==='error')$('retry').hidden=false;return}
+if(d.type==='error'){$('welcome').hidden=false;if(d.single)$('quantity').value='1'}return}
 if(d.type!=='card'||!Array.isArray(d.cells))return
+let hand=d.hand||[d], tabs=$('guestTabs')
+if(!hand[front])front=0
+tabs.hidden=hand.length<2
+if(!tabs.hidden){
+while(tabs.children.length<hand.length)tabs.append(document.createElement('button'))
+hand.forEach((card,j)=>{
+let b=tabs.children[j];b.className=j===front?'active':''
+b.setAttribute('aria-pressed',String(j===front))
+b.textContent=(card.won?'🏆 ':'')+'№ '+card.number+' · '+card.cells.filter(x=>x[3]).length+'/'+card.cells.length
+b.onclick=()=>{front=j;receiveCard({...d,hand});window.scrollTo(0,0)}
+})
+}
+let won=hand.filter(c=>c.won).map(c=>'№ '+c.number)
+d={...d,...hand[front]}
 $('personal').hidden=false;$('guestGrid').textContent=''
 $('connection').textContent='● На связи · Партия '+d.round
 let total=d.cells.length,count=d.cells.filter(x=>x[3]).length
 $('who').textContent=d.name+' · № '+d.number+' · '+count+' из '+total
 $('meter').max=total;$('meter').value=count
 $('lastSong').textContent=d.last?'Последний ответ · '+d.last:'Ждём первый ответ ведущего'
-$('resultGuest').textContent=d.won?'🏆 Вы выиграли!':count===total?'Карточка закрыта!':''
+$('resultGuest').textContent=won.length?'🏆 Вы выиграли! '+won.join(', '):count===total?'Карточка закрыта!':''
 for(let [num,title,artist,hit] of d.cells){
 let cell=document.createElement('div'),no=document.createElement('strong'),song=document.createElement('b'),by=document.createElement('small')
 no.textContent=(hit?'✓ ':'')+num;song.textContent=title;by.textContent=artist
@@ -474,12 +494,12 @@ if(m.type==='ready')postNet({type:'start',room,host:!joining,url:joining?'':$('l
 if(m.type==='failed')problem(joining?'Не удалось подключиться. Проверьте интернет.':'Нет связи с сервисом. Закройте комнату и создайте её снова.')
 if(m.type==='waiting')problem('Восстанавливаем связь… Проверьте интернет и экран ведущего.')
 if(joining){
-if(m.type==='connected'){connectedKey=m.key;sendTo(m.key,{type:'join',token:guestToken,name:guestName})}
+if(m.type==='connected'){connectedKey=m.key;sendTo(m.key,{type:'join',token:guestToken,name:guestName,qty:guestQty})}
 if(m.type==='packet')receiveCard(m.data)
 return}
 if(m.type==='qr'&&/^data:image\/gif;base64,/.test(m.image)){$('invite').src=m.image;$('invite').hidden=false}
 if(m.type==='online'){clearTimeout(timeoutRoom);$('roomState').textContent='Комната открыта. Раздайте карточки до первой песни.';$('roomTools').hidden=false;renderHost()}
-if(m.type==='request')seat(m.key,m.name,m.token)
+if(m.type==='request')seat(m.key,m.name,m.token,m.qty)
 let p=players.get(bindings.get(m.key))
 if(m.type==='gone'&&p){bindings.delete(m.key);p.key=null;renderHost()}
 if(m.type==='pulse'&&p){let stale=Date.now()-p.seen>12000;p.seen=Date.now();if(stale)syncRoom()}
@@ -488,11 +508,12 @@ function guestBoot(){
 document.querySelector('main').hidden=true;$('guestPage').hidden=false;room=location.hash.slice(6)
 if(!/^loto-[a-f0-9]{32}$/.test(room)){$('welcome').hidden=true;$('connection').textContent='Отсканируйте QR-код ведущего ещё раз.';return}
 let storageKey='guest-'+room
-try{let info=JSON.parse(localStorage.getItem(storageKey));if(info){guestToken=info.token;$('nickname').value=info.name}}catch{}
+try{let info=JSON.parse(localStorage.getItem(storageKey));if(info){guestToken=info.token;$('nickname').value=info.name;$('quantity').value=info.qty===2?'2':'1'}}catch{}
 function join(){
-guestName=$('nickname').value.trim();if(!guestName)return
+guestName=$('nickname').value.trim();if(!guestName){$('connection').textContent='Введите имя.';return}
+guestQty=$('quantity').value==='2'?2:1
 if(!guestToken)guestToken=randomID()
-try{localStorage.setItem(storageKey,JSON.stringify({token:guestToken,name:guestName}))}catch{}
+try{localStorage.setItem(storageKey,JSON.stringify({token:guestToken,name:guestName,qty:guestQty}))}catch{}
 $('welcome').hidden=$('retry').hidden=true;$('connection').textContent='Подключаемся к ведущему…';launch()
 }
 $('joinForm').onsubmit=e=>{e.preventDefault();join()};$('retry').onclick=join
