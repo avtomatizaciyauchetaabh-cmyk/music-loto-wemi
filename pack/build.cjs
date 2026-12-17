@@ -64,7 +64,9 @@ if(process.platform==='win32'){
 fs.mkdirSync('desktop',{recursive:true});write('desktop/index.html',page)
 write('desktop/package.json',JSON.stringify({name:'loto55',version:'2.1.0',main:'main.cjs',devDependencies:{electron:'39.2.7','electron-builder':'26.0.12'},build:{appId:'com.musicloto.host55',productName:'Муз Лото',artifactName:'Loto55.exe',win:{signAndEditExecutable:false}}}))
 write('desktop/main.cjs',`const {app,BrowserWindow,shell}=require('electron')
-app.setPath('userData',require('node:path').join(app.getPath('appData'),'Loto55'))
+const profile=require('node:path').join(app.getPath('appData'),'Loto55')
+require('node:fs').mkdirSync(profile,{recursive:true})
+app.setPath('userData',profile)
 app.setName('Муз Лото')
 let w
 app.whenReady().then(()=>{
