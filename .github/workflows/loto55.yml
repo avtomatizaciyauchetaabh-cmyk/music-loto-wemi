@@ -2,7 +2,7 @@ name: Loto 55
 on:
   push:
     branches: [main]
-    paths: ['pack/**', '.github/workflows/loto55.yml', 'app/src/main/java/**', 'app/build.gradle']
+    paths: ['pack/**', '.github/workflows/loto55.yml', 'app/src/main/java/**', 'app/build.gradle', 'app/src/main/AndroidManifest.xml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,10 +38,13 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           gradle :app:assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk Loto55.apk
-          unzip -tq Loto55.apk
-          test "$(stat -c%s Loto55.apk)" -gt 10000000
-          sha256sum Loto55.apk
+          cp app/build/outputs/apk/debug/app-debug.apk 'Муз Лото.apk'
+          unzip -tq 'Муз Лото.apk'
+          test "$(stat -c%s 'Муз Лото.apk')" -gt 10000000
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          "$AAPT" dump badging 'Муз Лото.apk' > badging.txt
+          grep -Fx "application-label:'Муз Лото'" badging.txt
+          sha256sum 'Муз Лото.apk'
       - if: runner.os == 'Windows'
         working-directory: desktop
         run: |
@@ -54,8 +57,8 @@ jobs:
           Get-FileHash ../Loto55.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: Loto55-${{ runner.os }}
+          name: ${{ runner.os == 'Linux' && 'Муз Лото' || 'Loto55-Windows' }}
           if-no-files-found: error
           path: |
-            Loto55.apk
+            Муз Лото.apk
             Loto55.exe
